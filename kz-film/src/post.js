@@ -34,7 +34,7 @@ void main(){
     if(mode==5) c = mix(c, vec3(0.16,0.09,0.04), edge*0.85) + vec3(1.,0.72,0.3)*pow(edge,6.)*1.6;
     if(mode==6){ float f = sin(3.14159*clamp(p,0.,1.)); c = mix(c, vec3(0.62,0.6,0.58)*(0.7+0.5*n), f*0.75*(0.4+0.6*n)); }
   }
-  else if(mode==3){ vec3 a=blurA(u,mblur), b=blurB(u,mblur); c = mix(a,b,smoothstep(.42,.58,p)); float w = pow(sin(3.14159*clamp(p,0.,1.)),1.4); c = mix(c, vec3(1.,.93,.78)*1.15, w); }
+  else if(mode==3){ vec3 a=blurA(u,mblur), b=blurB(u,mblur); c = mix(a,b,smoothstep(.42,.58,p)); float w = pow(sin(3.14159*clamp(p,0.,1.)),1.4); c = mix(c, vec3(1.,.93,.78)*1.1, w*0.68); }
   else if(mode==4){ float e = p; float sh = e*e*(3.-2.*e); vec3 a=blurA(u+vec2(sh*0.6,0.), 80.+mblur), b=blurB(u-vec2((1.-sh)*0.6,0.), 80.+mblur); c = mix(a,b,smoothstep(.35,.65,p)); }
   else if(mode==7){ // portal: A swirls and is pulled into the centre, B opens as a glowing disc
     vec2 asp = vec2(res.x/res.y, 1.); vec2 dv = (u - ctr) * asp; float r = length(dv);
