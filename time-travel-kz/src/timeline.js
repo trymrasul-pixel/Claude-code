@@ -15,7 +15,7 @@ const G = {
   mongol:  { exposure: 1.0, lift: [0.03, 0.035, 0.05], gain: [0.93, 0.97, 1.04], sat: 0.72, contrast: 0.36, bloom: 0.45, hal: 0.15, vig: 0.6, rays: 0.75, raysPos: [1250, 300], raysCol: [0.95, 0.92, 0.85], raysThr: 0.66, grain: 0.045 },
   otrar:   { exposure: 1.0, lift: [0.02, 0.03, 0.06], gain: [1.06, 0.92, 0.84], sat: 1.0, contrast: 0.3, bloom: 0.75, hal: 0.45, vig: 0.6, rays: 0.2, raysPos: [900, 480], raysCol: [1, 0.6, 0.3], raysThr: 0.75, grain: 0.045 },
   timur:   { exposure: 0.9, lift: [0.02, 0.03, 0.045], gain: [1.03, 0.99, 0.94], sat: 1.05, contrast: 0.34, bloom: 0.45, hal: 0.18, vig: 0.5, rays: 0.6, raysPos: [300, 380], raysCol: [1, 0.86, 0.66], raysThr: 0.74, grain: 0.035 },
-  zhetysu: { exposure: 0.97, lift: [0.02, 0.03, 0.05], gain: [1.03, 1.0, 0.95], sat: 0.98, contrast: 0.3, bloom: 0.42, hal: 0.15, vig: 0.45, rays: 0.55, raysPos: [520, 250], raysCol: [1, 0.92, 0.75], raysThr: 0.76, grain: 0.03 },
+  zhetysu: { exposure: 0.95, lift: [0.02, 0.03, 0.05], gain: [1.03, 1.0, 0.95], sat: 1.0, contrast: 0.32, bloom: 0.32, hal: 0.12, vig: 0.45, rays: 0.35, raysPos: [520, 250], raysCol: [1, 0.92, 0.75], raysThr: 0.76, grain: 0.03 },
 };
 
 export const SHOTS = [

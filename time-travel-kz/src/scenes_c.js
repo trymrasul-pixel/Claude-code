@@ -216,8 +216,8 @@ export function timur(G) {
 // ================================================================ ZHETYSU 1465–1466
 export function zhetysu(G) {
   const BWz = 2600;
-  const sky = bakeSky(BWz, H, { stops: [[0, '#1f4f86'], [0.3, '#4f86ba'], [0.5, '#a9cbe2'], [0.6, '#e6eef0'], [1, '#e6eef0']], sun: { x: 420, y: 160, r: 30, color: '#fffbe8', glow: 700 }, clouds: { cover: 0.3, scale: 0.9, y0: 60, y1: 420, lit: '#ffffff', shade: '#9fb5cc', streak: 3, seed: 51, alpha: 0.85 } });
-  const peaks = bakeRidge(BWz, H, { baseY: 640, amp: 360, ridged: true, freq: 1.1, seed: 8.8, color: '#56657e', light: '#b4c0d0', dark: '#2e3a52', haze: '#b9cfe0', hazeBase: 0.2, snow: true, snowLine: 0.55, snowColor: '#ffffff', snowShade: '#8fa6c6', lightDir: -1, rock: 1.0, relief: 2.2, texScale: 260 });
+  const sky = bakeSky(BWz, H, { stops: [[0, '#1f4f86'], [0.3, '#4f86ba'], [0.5, '#9fc2dc'], [0.6, '#cfdfea'], [1, '#d6e3ea']], sun: { x: 420, y: 160, r: 30, color: '#fffbe8', glow: 420 }, clouds: { cover: 0.3, scale: 0.9, y0: 60, y1: 420, lit: '#ffffff', shade: '#9fb5cc', streak: 3, seed: 51, alpha: 0.5 } });
+  const peaks = bakeRidge(BWz, H, { baseY: 640, amp: 360, ridged: true, freq: 1.1, seed: 8.8, color: '#56657e', light: '#b4c0d0', dark: '#2e3a52', haze: '#b9cfe0', hazeBase: 0.08, snow: true, snowLine: 0.55, snowColor: '#ffffff', snowShade: '#8fa6c6', lightDir: -1, rock: 1.0, relief: 2.2, texScale: 260 });
   const hills = bakeRidge(BWz, H, { baseY: 760, amp: 150, freq: 0.8, seed: 3.6, color: '#5e6544', light: '#a39c66', dark: '#323823', haze: '#9fb4b8', hazeBase: 0.36, lightDir: -1, detail: 4, relief: 0.7 });
   const valley = bakeRidge(BWz, H, { baseY: 860, amp: 50, freq: 0.6, seed: 6.4, color: '#717743', light: '#b3a965', dark: '#414524', haze: '#a2b09a', hazeBase: 0.2, lightDir: -1, detail: 4 });
   const ridge = bakeRidge(BWz, H, { baseY: 1010, amp: 150, freq: 0.4, seed: 1.2, color: '#5b6230', light: '#aaa05a', dark: '#283012', haze: '#7d8a4e', hazeBase: 0.0, lightDir: -1, detail: 4, shape: (u, h) => h * (0.5 + 0.6 * Math.exp(-Math.pow((u - 0.34) / 0.18, 2))) });
@@ -236,7 +236,7 @@ export function zhetysu(G) {
     draw(ctx, t, lt) {
       const cam = { x: lerp(-80, 140, (t - 78.8) / 12.8), y: lerp(40, 0, easeOut((t - 78.8) / 4)), z: lerp(1.0, 1.07, easeInOut((t - 78.8) / 12.8)) };
       L(ctx, sky, 0.05, cam);
-      inLayer(ctx, 0.1, cam, () => { bigText(ctx, '1465–1466', 760, 430, t, 82.35, 89.1, { size: 220, color: '#ffffff', glow: '#cfe6ff', alpha: 0.95 }); bigText(ctx, 'ҚАЗАҚ ХАНДЫҒЫ', 640, 400, t, 89.3, 92, { size: 104, font: SC, weight: 600, color: '#fff9ec', glow: '#ffe2a0', trackFrom: 0.5, track: 0.12 }); });
+      inLayer(ctx, 0.1, cam, () => { bigText(ctx, '1465–1466', 760, 330, t, 82.35, 89.1, { size: 210, color: '#fffaf0', glow: '#0e2238', alpha: 0.97, hi: '#ffe8b8' }); bigText(ctx, 'ҚАЗАҚ ХАНДЫҒЫ', 640, 380, t, 89.3, 92, { size: 104, font: SC, weight: 600, color: '#fff9ec', glow: '#3a2408', trackFrom: 0.5, track: 0.12 }); });
       L(ctx, peaks, 0.14, cam);
       L(ctx, hills, 0.3, cam);
       L(ctx, valley, 0.45, cam);
