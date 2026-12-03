@@ -1,0 +1,13 @@
+<!doctype html><html><body style="margin:0"><canvas id=c width=1600 height=1000></canvas>
+<link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/400-italic.css">
+<script type=module>
+import {proj} from '../src/map.js';
+const geo=await (await fetch('../data/geo.json')).json();
+const x=document.getElementById('c').getContext('2d'); x.fillStyle='#eee'; x.fillRect(0,0,1600,1000);
+const w=744; const [ax, ay] = proj(40, 58), [bx, by] = proj(110, 34); const s = (w - 110) / (bx - ax); const ox = 55, oy = 250;
+console.log(ax,ay,bx,by,s);
+x.strokeStyle='#000'; x.lineWidth=1.4; let n=0;
+for (const rr of geo.land) { x.beginPath(); rr.forEach(([lo, la], i) => { const [px, py] = proj(lo, la); const qx = ox + (px - ax) * s, qy = oy + (py - ay) * s; i ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }); x.stroke(); n++; }
+console.log('rings',n);
+window.DONE=1;
+</script></body></html>
