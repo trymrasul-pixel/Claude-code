@@ -1,0 +1,12 @@
+{
+  "name": "Ultrashine Hand Car Wash & Detailing",
+  "short_name": "Ultrashine",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#e8edeb",
+  "theme_color": "#e8edeb",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

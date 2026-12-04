@@ -1,0 +1,823 @@
+{
+  "base": "http://localhost:4173",
+  "at": "2026-12-04T08:48:36.398Z",
+  "total": 163,
+  "failed": 0,
+  "results": [
+    {
+      "name": "index.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "index.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "services.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "visit.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "privacy.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "accessibility.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @390: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @390: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @390: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "404.html @390: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "index.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "services.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "visit.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "privacy.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "accessibility.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @768: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @768: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @768: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "404.html @768: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "index.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "services.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "visit.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "privacy.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "accessibility.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1280: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1280: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1280: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "404.html @1280: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "index.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "services.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "visit.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "privacy.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "accessibility.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1440: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1440: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1440: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "404.html @1440: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html: preview build is noindex",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "index.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "services.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "services.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "visit.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "visit.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "privacy.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "accessibility.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "accessibility.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1920: loads (HTTP 200)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1920: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "404.html @1920: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "404.html @1920: exactly one h1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /index.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link / → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /services.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /visit.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /privacy.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /accessibility.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "link /404.html → 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "external links are tel: or map services only",
+      "pass": true,
+      "detail": "tel:+17732830300, https://www.google.com/maps/search/?api=1&query=Ultrashine+Hand+Car+Wash+4558+N+Elston+Ave+Chicago+IL+60630, https://maps.apple.com/?q=Ultrashine+Hand+Car+Wash&address=4558+N+Elston+Ave,+Chicago,+IL+60630, https://www.waze.com/ul?q=4558%20N%20Elston%20Ave%20Chicago%20IL%2060630&navigate=yes, https://policies.google.com/privacy"
+    },
+    {
+      "name": "loader shows on first visit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "loader clears on its own",
+      "pass": true,
+      "detail": "1943 ms incl. screenshot"
+    },
+    {
+      "name": "loader does not replay within the session",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "notice visible on first visit",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "real Google Map iframe embedded by default",
+      "pass": true,
+      "detail": "https://maps.google.com/maps?q=Ultrashine+Hand+Car+Wash,+4558+N+Elston+Ave,+Chicago,+IL+60630&t=m&z=15&ie=UTF8&iwloc=&output=embed"
+    },
+    {
+      "name": "browser requests the Google map",
+      "pass": true,
+      "detail": "1 request(s) (blocked by this sandbox's network, expected to render on the open web)"
+    },
+    {
+      "name": "\"Keep map on\" and \"Turn map off\" equally prominent",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"Turn map off\" removes the map",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "opt-out stored",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "opt-out persists across reload (no notice, no map, no Google request)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "opt-out applies on home page map too",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "footer link opens preferences dialog",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dialog toggle reflects current choice (off)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "turning map back on restores it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"Reject optional\" removes it again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes dialog",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "in-place \"Show Google Map\" works",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPC signal acknowledged in notice",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "GPC: no map, no Google request",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "first Tab focuses skip link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile menu opens",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "aria-expanded true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Escape closes mobile menu",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "primary CTA is click-to-call",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "main tap targets ≥ 40px tall",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "reduced motion: no loader",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: season words static",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no-JS: loader hidden",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no-JS: hours table present",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

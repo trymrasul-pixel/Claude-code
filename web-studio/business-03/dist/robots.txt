@@ -1,0 +1,4 @@
+# Preview build: keep out of search engines until the owner approves launch.
+# `npm run build:launch` replaces this file (see scripts/seo.mjs).
+User-agent: *
+Disallow: /
