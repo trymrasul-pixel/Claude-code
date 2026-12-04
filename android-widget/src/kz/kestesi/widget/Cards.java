@@ -81,12 +81,17 @@ final class Cards {
 
     /** Размерный класс по фактическому размеру (после растягивания пользователем). */
     static int sizeOf(Context c, int id) {
-        int base = providerSize(c, id);
+        int m = measured(c, id);
+        return m >= 0 ? m : providerSize(c, id);
+    }
+
+    /** Размерный класс по размеру, который сообщил рабочий стол; -1 — если он ещё не сообщил. */
+    static int measured(Context c, int id) {
         Bundle o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id);
-        if (o == null) return base;
+        if (o == null) return -1;
         int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
         int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-        if (w == 0 || h == 0) return base;
+        if (w == 0 || h == 0) return -1;
         if (h < 100) return W;
         if (w < 220) return S;
         if (h < 230) return M;
@@ -161,7 +166,7 @@ final class Cards {
     static Card unassigned(Context c, int id) {
         Card card = new Card(Kinds.PLACEHOLDER);
         card.title = "Сабақ · виджет";
-        card.value("Выбрать", null).sub("Нажмите и выберите один из 100 виджетов");
+        card.value("Выбрать", null).sub("Нажмите и выберите вид: расписание или один из 100 виджетов");
         card.tap = configIntent(c, id);
         return card;
     }
@@ -404,6 +409,7 @@ final class Cards {
             if (k.chronoFmt != null && size != L) max = Math.max(1, max - 1);
             // строка «+ ещё N» тоже занимает место
             if (k.rows.length > max && !hasF && max > 1) max--;
+            if (k.maxRows > 0 && size != L) max = k.maxRows;
             for (int i = 0; i < 8; i++) {
                 int row = id(c, "r" + i);
                 if (i >= k.rows.length || i >= max) { v.setViewVisibility(row, View.GONE); continue; }

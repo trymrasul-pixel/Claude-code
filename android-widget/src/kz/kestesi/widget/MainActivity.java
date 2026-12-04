@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 48);
 
         // Шапка
-        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v3", Ui.MUTED));
+        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v3.1", Ui.MUTED));
         TextView title = Ui.text(this, "Сабақ\nкестесі", 46, Ui.INK, "serif");
         title.setLineSpacing(0, 0.92f);
         content.addView(title, Ui.margins(this, 0, 10, 0, 0));
@@ -99,8 +99,13 @@ public class MainActivity extends Activity {
         categories();
 
         // Галерея расписания
-        section("Расписание", Widgets.TYPES.length + " видов · " + (Backgrounds.ALL.length + 100) + " фонов");
-        for (int i = 0; i < Widgets.TYPES.length; i++) gallery(Widgets.TYPES[i], i, width);
+        // любой вид — любого размера; при растягивании на экране перестраивается сам
+        section("Расписание", Kinds.inCategory(Kinds.SCHEDULE).size() + " видов · 4 размера");
+        TextView how = Ui.text(this, "Выберите размер под превью — 2×2, 4×1, 4×2 или 4×4. Уже стоящий виджет можно растянуть: "
+                + "долгое нажатие на нём → потяните за рамку, и он перестроится под новый размер.", 13, Ui.MUTED, "sans-serif");
+        how.setLineSpacing(0, 1.25f);
+        content.addView(how, Ui.margins(this, 0, 4, 0, 0));
+        for (Kinds.Kind k : Kinds.inCategory(Kinds.SCHEDULE)) CatalogActivity.item(this, content, k, width);
 
         // Неделя
         section("Неделя", "расписание 9«А»");
@@ -121,7 +126,7 @@ public class MainActivity extends Activity {
     private void categories() {
         section("100 виджетов", "10 разделов");
         content.addView(Ui.rule(this, Ui.INK, 1), Ui.margins(this, 0, 8, 0, 0));
-        for (int i = 0; i < Kinds.CATEGORIES.length; i++) {
+        for (int i = 0; i < Kinds.SCHEDULE; i++) {
             final int cat = i;
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -188,7 +193,7 @@ public class MainActivity extends Activity {
                 LinearLayout txt = new LinearLayout(this);
                 txt.setOrientation(LinearLayout.VERTICAL);
                 txt.addView(Ui.text(this, t.name, 17, Ui.INK, "sans-serif"));
-                txt.addView(Ui.text(this, "Фон: " + Widgets.bgOf(this, id, t).name, 13, Ui.MUTED, "sans-serif"),
+                txt.addView(Ui.text(this, Widgets.sizeLabel(this, id, t) + " · фон: " + Widgets.bgOf(this, id, t).name, 13, Ui.MUTED, "sans-serif"),
                         Ui.margins(this, 0, 4, 0, 0));
                 row.addView(txt, new LinearLayout.LayoutParams(0, -2, 1));
                 row.addView(Ui.kicker(this, "Сменить фон →", Ui.AMBER));

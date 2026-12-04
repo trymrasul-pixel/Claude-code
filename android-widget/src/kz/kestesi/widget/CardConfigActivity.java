@@ -111,17 +111,20 @@ public class CardConfigActivity extends Activity {
         body.removeAllViews();
         bottom.removeAllViews();
         bottom.setVisibility(View.GONE);
-        top.addView(Ui.kicker(this, "Виджет " + Cards.SIZE_NAMES[size] + " · 100 видов", Ui.MUTED));
+        top.addView(Ui.kicker(this, "Виджет " + Cards.SIZE_NAMES[size] + " · " + Kinds.ALL.length + " видов", Ui.MUTED));
         top.addView(Ui.text(this, "Что показать?", 32, Ui.INK, "serif"), Ui.margins(this, 0, 6, 0, 4));
         top.addView(Ui.rule(this, Ui.INK, 2), Ui.margins(this, 0, 10, 0, 0));
-        for (int cat = 0; cat < Kinds.CATEGORIES.length; cat++) {
+        // расписание — первым: ради него приложение и ставят
+        for (int ci = 0; ci < Kinds.CATEGORIES.length; ci++) {
+            int cat = ci == 0 ? Kinds.SCHEDULE : ci - 1;
+            java.util.List<Kinds.Kind> list = Kinds.inCategory(cat);
             LinearLayout h = new LinearLayout(this);
             h.setGravity(Gravity.BOTTOM);
             h.addView(Ui.text(this, Kinds.CATEGORIES[cat], 22, Ui.INK, "serif"), new LinearLayout.LayoutParams(0, -2, 1));
-            h.addView(Ui.kicker(this, String.format(Locale.US, "%02d–%02d", cat * 10 + 1, cat * 10 + 10), Ui.MUTED));
+            h.addView(Ui.kicker(this, String.format(Locale.US, "%02d–%02d", list.get(0).id, list.get(list.size() - 1).id), Ui.MUTED));
             body.addView(h, Ui.margins(this, 0, 28, 0, 8));
             body.addView(Ui.rule(this, Ui.INK, 1));
-            for (final Kinds.Kind k : Kinds.inCategory(cat)) {
+            for (final Kinds.Kind k : list) {
                 LinearLayout row = new LinearLayout(this);
                 row.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
                 TextView num = Ui.text(this, String.format(Locale.US, "%02d", k.id), 13, Ui.AMBER, "sans-serif-medium");

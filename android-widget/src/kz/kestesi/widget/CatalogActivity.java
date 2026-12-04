@@ -45,23 +45,30 @@ public class CatalogActivity extends Activity {
         TextView title = Ui.text(this, Kinds.CATEGORIES[cat], 36, Ui.INK, "serif");
         title.setLineSpacing(0, 0.95f);
         col.addView(title, Ui.margins(this, 0, 4, 0, 0));
-        col.addView(Ui.text(this, Kinds.CATEGORY_NOTES[cat] + " · виджеты " + (cat * 10 + 1) + "–" + (cat * 10 + 10), 14, Ui.MUTED, "sans-serif"),
+        col.addView(Ui.text(this, Kinds.CATEGORY_NOTES[cat] + " · виджеты " + range(cat), 14, Ui.MUTED, "sans-serif"),
                 Ui.margins(this, 0, 10, 0, 0));
 
-        for (Kinds.Kind k : Kinds.inCategory(cat)) item(k, width);
+        for (Kinds.Kind k : Kinds.inCategory(cat)) item(this, col, k, width);
 
         // соседние разделы
         col.addView(Ui.rule(this, Ui.INK, 2), Ui.margins(this, 0, 40, 0, 0));
         LinearLayout nav = new LinearLayout(this);
         nav.setPadding(0, Ui.dp(this, 16), 0, 0);
-        if (cat > 0) nav.addView(navLink(cat - 1, "← "), new LinearLayout.LayoutParams(0, -2, 1));
+        // расписание — отдельный раздел, листать соседние только внутри «100 виджетов»
+        int last = cat == Kinds.SCHEDULE ? -1 : Kinds.SCHEDULE - 1;
+        if (cat > 0 && last >= 0) nav.addView(navLink(cat - 1, "← "), new LinearLayout.LayoutParams(0, -2, 1));
         else nav.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
-        if (cat < Kinds.CATEGORIES.length - 1) {
+        if (cat < last) {
             TextView n = navLink(cat + 1, "");
             n.setGravity(Gravity.END);
             nav.addView(n, new LinearLayout.LayoutParams(0, -2, 1));
         }
         col.addView(nav);
+    }
+
+    static String range(int cat) {
+        java.util.List<Kinds.Kind> l = Kinds.inCategory(cat);
+        return l.get(0).id + "–" + l.get(l.size() - 1).id;
     }
 
     private TextView navLink(final int to, String arrowL) {
@@ -77,28 +84,29 @@ public class CatalogActivity extends Activity {
         return t;
     }
 
-    private void item(final Kinds.Kind k, final int width) {
-        col.addView(Ui.rule(this, Ui.INK, 1), Ui.margins(this, 0, 34, 0, 0));
-        LinearLayout head = new LinearLayout(this);
+    /** Вид с живым превью, выбором размера и кнопкой «Добавить» (также для раздела «Расписание» на главном экране). */
+    static void item(final Activity a, final LinearLayout col, final Kinds.Kind k, final int width) {
+        col.addView(Ui.rule(a, Ui.INK, 1), Ui.margins(a, 0, 34, 0, 0));
+        LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.BOTTOM);
-        head.addView(Ui.kicker(this, String.format(Locale.US, "%02d", k.id), Ui.AMBER), new LinearLayout.LayoutParams(Ui.dp(this, 36), -2));
-        TextView name = Ui.text(this, k.name, 20, Ui.INK, "serif");
+        head.addView(Ui.kicker(a, String.format(Locale.US, "%02d", k.cat == Kinds.SCHEDULE ? k.id - 100 : k.id), Ui.AMBER), new LinearLayout.LayoutParams(Ui.dp(a, 36), -2));
+        TextView name = Ui.text(a, k.name, 20, Ui.INK, "serif");
         head.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-        col.addView(head, Ui.margins(this, 0, 12, 0, 0));
-        TextView desc = Ui.text(this, k.desc, 13, Ui.MUTED, "sans-serif");
+        col.addView(head, Ui.margins(a, 0, 12, 0, 0));
+        TextView desc = Ui.text(a, k.desc, 13, Ui.MUTED, "sans-serif");
         desc.setLineSpacing(0, 1.2f);
-        desc.setPadding(Ui.dp(this, 36), 0, 0, 0);
-        col.addView(desc, Ui.margins(this, 0, 5, 0, 12));
+        desc.setPadding(Ui.dp(a, 36), 0, 0, 0);
+        col.addView(desc, Ui.margins(a, 0, 5, 0, 12));
 
-        final FrameLayout holder = new FrameLayout(this);
+        final FrameLayout holder = new FrameLayout(a);
         col.addView(holder, new LinearLayout.LayoutParams(-1, -2));
         final int[] size = {k.size};
         final Backgrounds.Bg bg = Backgrounds.byKey(k.defBg);
-        holder.addView(Ui.cardPreview(this, k, size[0], bg, width));
+        holder.addView(Ui.cardPreview(a, k, size[0], bg, width));
 
-        LinearLayout row = new LinearLayout(this);
+        LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        final LinearLayout chips = new LinearLayout(this);
+        final LinearLayout chips = new LinearLayout(a);
         row.addView(chips, new LinearLayout.LayoutParams(0, -2, 1));
         final Runnable[] paint = new Runnable[1];
         paint[0] = new Runnable() {
@@ -106,45 +114,45 @@ public class CatalogActivity extends Activity {
                 chips.removeAllViews();
                 for (int i = 0; i < 4; i++) {
                     final int sz = i;
-                    TextView c = Ui.chip(CatalogActivity.this, Cards.SIZE_NAMES[i], i == size[0]);
-                    c.setPadding(Ui.dp(CatalogActivity.this, 10), Ui.dp(CatalogActivity.this, 7), Ui.dp(CatalogActivity.this, 10), Ui.dp(CatalogActivity.this, 7));
+                    TextView c = Ui.chip(a, Cards.SIZE_NAMES[i], i == size[0]);
+                    c.setPadding(Ui.dp(a, 10), Ui.dp(a, 7), Ui.dp(a, 10), Ui.dp(a, 7));
                     c.setTextSize(12);
                     c.setOnClickListener(new View.OnClickListener() {
                         @Override public void onClick(View v) {
                             if (size[0] == sz) return;
                             size[0] = sz;
                             holder.removeAllViews();
-                            holder.addView(Ui.cardPreview(CatalogActivity.this, k, sz, bg, width));
+                            holder.addView(Ui.cardPreview(a, k, sz, bg, width));
                             paint[0].run();
                         }
                     });
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-                    lp.setMarginEnd(Ui.dp(CatalogActivity.this, 6));
+                    lp.setMarginEnd(Ui.dp(a, 6));
                     chips.addView(c, lp);
                 }
             }
         };
         paint[0].run();
-        TextView add = Ui.button(this, "Добавить", true);
-        add.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
-        add.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pin(k, size[0]); } });
+        TextView add = Ui.button(a, "Добавить", true);
+        add.setPadding(Ui.dp(a, 16), Ui.dp(a, 10), Ui.dp(a, 16), Ui.dp(a, 10));
+        add.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { pin(a, k, size[0]); } });
         row.addView(add);
-        col.addView(row, Ui.margins(this, 0, 12, 0, 0));
+        col.addView(row, Ui.margins(a, 0, 12, 0, 0));
     }
 
-    private void pin(Kinds.Kind k, int size) {
-        AppWidgetManager mgr = getSystemService(AppWidgetManager.class);
+    static void pin(Activity a, Kinds.Kind k, int size) {
+        AppWidgetManager mgr = a.getSystemService(AppWidgetManager.class);
         if (mgr == null || !mgr.isRequestPinAppWidgetSupported()) {
-            Toast.makeText(this, "Долгое нажатие на рабочем столе → Виджеты → «Сабақ кестесі» → «Виджет " + Cards.SIZE_NAMES[size] + "»", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, "Долгое нажатие на рабочем столе → Виджеты → «Сабақ кестесі» → «Виджет " + Cards.SIZE_NAMES[size] + "»", Toast.LENGTH_LONG).show();
             return;
         }
-        Cards.setPending(this, k.id, null);
+        Cards.setPending(a, k.id, null);
         PendingIntent then = null;
         // если у вида есть настройки или нужен доступ — сразу открыть настройку
         if (!k.fields.isEmpty() || k.perms.length > 0 || k.special != null) {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            then = PendingIntent.getActivity(this, 300 + k.id, new Intent(this, CardConfigActivity.class), flags);
+            then = PendingIntent.getActivity(a, 300 + k.id, new Intent(a, CardConfigActivity.class), flags);
         }
-        mgr.requestPinAppWidget(new ComponentName(this, Cards.PROVIDERS[size]), null, then);
+        mgr.requestPinAppWidget(new ComponentName(a, Cards.PROVIDERS[size]), null, then);
     }
 }

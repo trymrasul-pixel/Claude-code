@@ -12,13 +12,17 @@ final class Kinds {
     static final String[] CATEGORIES = {
         "Время и дата", "Погода и природа", "Продуктивность", "Учёба и английский", "Здоровье и спорт",
         "Финансы", "Привычки и мотивация", "Связь и быстрые действия", "Развлечения", "Для дизайнера и фрилансера",
+        "Расписание",
     };
+    /** Раздел расписания 9«А» (виды 101–109) — в приложении стоит отдельно от «100 виджетов». */
+    static final int SCHEDULE = 10;
     static final String[] CATEGORY_NOTES = {
         "часы, отсчёты, календарь", "погода Курыка и не только", "дела, таймеры, заметки", "слова, экзамены, серии",
         "вода, сон, шаги, тренировки", "курсы, бюджет, цели", "трекеры, цитаты, челленджи", "звонки, фонарик, QR",
         "музыка, фото, игры", "палитры, клиенты, доход",
+        "уроки 9«А», звонки, неделя",
     };
-    static final String[] CATEGORY_BG = {"ink", "kok", "paper", "grid", "mint", "graphite", "dawn", "glass_dark", "nebula", "terrazzo"};
+    static final String[] CATEGORY_BG = {"ink", "kok", "paper", "grid", "mint", "graphite", "dawn", "glass_dark", "nebula", "terrazzo", "clear"};
 
     /** Поле настройки вида. type: text, lines, date, num, city, phone, photos, time, choice:a|b|c */
     static final class Field {
@@ -241,6 +245,17 @@ final class Kinds {
                 .f("list", "Услуги (Название цена в $)", "lines", "Логотип 60\nВизитка 15\nБаннер 25\nЛендинг 250\nЧас работы 12"),
         new Kind(100, "incomegoal", "Цель по доходу на месяц", "Доход месяца (из «Фриланса») против цели", "value", M, "forest").t("Цель по доходу")
                 .f("goal", "Цель на месяц", "num", "300000").f("cur", "Валюта", MONEY_UNITS, "₸"),
+
+        // ── 11. Расписание 9«А» (те же 9 видов, теперь любого размера) ──
+        new Kind(101, "day", "Расписание на день", "Все уроки сегодня, текущий урок и отсчёт до звонка", "list", L, "clear"),
+        new Kind(102, "now", "Сейчас", "Текущий урок крупно и сколько осталось", "value", S, "glass_dark"),
+        new Kind(103, "line", "Строка", "Урок и следующий урок в одну строку", "value", W, "glass_dark"),
+        new Kind(104, "week", "Неделя", "Вся неделя, сегодняшний день подсвечен", "list", L, "paper"),
+        new Kind(105, "bells", "Звонки", "Звонки на день: начало и конец каждого урока", "list", M, "chalk"),
+        new Kind(106, "clock", "Часы и урок", "Большие часы, дата и текущий урок", "clock", M, "clear"),
+        new Kind(107, "progress", "Прогресс дня", "Сколько уроков позади и полоса учебного дня", "value", S, "midnight"),
+        new Kind(108, "tomorrow", "Завтра", "Уроки следующего учебного дня", "list", M, "grid"),
+        new Kind(109, "mini", "Мини", "Только урок и таймер", "value", W, "ink"),
     };
 
     static Kind byId(int id) { return id >= 1 && id <= ALL.length ? ALL[id - 1] : null; }
@@ -264,6 +279,7 @@ final class Kinds {
             case 6: return KHabits.build(c, k, s, size, wid);
             case 7: return KComm.build(c, k, s, size, wid);
             case 8: return KFun.build(c, k, s, size, wid);
+            case SCHEDULE: return KSchedule.build(c, k, s, size, wid);
             default: return KDesign.build(c, k, s, size, wid);
         }
     }
@@ -280,6 +296,7 @@ final class Kinds {
             case 6: KHabits.act(c, k, s, act, arg); break;
             case 7: KComm.act(c, k, s, act, arg); break;
             case 8: KFun.act(c, k, s, act, arg); break;
+            case SCHEDULE: KSchedule.act(c, k, s, act, arg); break;
             default: KDesign.act(c, k, s, act, arg); break;
         }
     }
