@@ -57,6 +57,10 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2019',
       cssCodeSplit: false,
+      modulePreload: false,
+      // Fonts are inlined into the stylesheet so the site also works when
+      // opened straight from disk (file://), where font requests are blocked.
+      assetsInlineLimit: (file) => (file.endsWith('.woff2') ? true : undefined),
       rollupOptions: {
         input: Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },

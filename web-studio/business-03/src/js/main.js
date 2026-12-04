@@ -8,6 +8,7 @@ import { initConsent, initMapGate, initialConsent, applyConsent } from './consen
 
 function initConsentEarly() { applyConsent(initialConsent()); }
 import { initHeader, initMenu, initReveal, initWipe, initYear } from './ui.js';
+import { initHeroGL } from './hero-gl.js';
 
 const panel = document.querySelector('[data-gl-panel]');
 
@@ -19,10 +20,8 @@ const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready
 
 let hero = null;
 if (panel) {
-  // the shader module is only fetched on pages that have the panel
-  import('./hero-gl.js')
-    .then(({ initHeroGL }) => { hero = initHeroGL(panel); })
-    .catch(() => { panel.classList.add('no-gl'); window.dispatchEvent(new Event('ultrashine:gl-ready')); });
+  try { hero = initHeroGL(panel); }
+  catch (e) { panel.classList.add('no-gl'); window.dispatchEvent(new Event('ultrashine:gl-ready')); }
 }
 
 initHours();

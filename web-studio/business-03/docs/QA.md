@@ -3,7 +3,7 @@
 Date: December 4, 2026 · Tool: Playwright + Chromium (headless, WebGL via SwiftShader) against `vite preview` of the production build.
 Reproduce: `npm run build && npm run preview` then, in a second terminal, `npm run qa` (writes `qa/qa-results.json`, screenshots in `qa/screenshots/`).
 
-## Automated results: **163 / 163 checks passed** (`qa/qa-log.txt`, `qa/qa-results.json`)
+## Automated results: **162 / 162 checks passed** (`qa/qa-log.txt`, `qa/qa-results.json`)
 
 | Area | What was checked |
 |---|---|
@@ -17,12 +17,19 @@ Reproduce: `npm run build && npm run preview` then, in a second terminal, `npm r
 
 ## Performance (local, unthrottled — indicative only)
 
-| Viewport | Requests | Transfer (own assets) | FCP/LCP | CLS |
-|---|---|---|---|---|
-| 390 px | 7 | ≈ 222 kB | 84 ms | 0.0001 |
-| 1440 px | 7 | ≈ 222 kB | 240 ms | 0 |
+Home page: 3 requests (HTML, CSS with embedded fonts, one script) ≈ 296 kB, plus the lazy-loaded Google Map iframe.
 
-Google Maps iframe not included (blocked in the sandbox; on the home page it is `loading="lazy"` below the fold). Fixed during QA: an initial mobile CLS of **0.23** (web-font swap + loader blade animated with `left`) → fonts preloaded, blade moved to `transform` → 0.0001.
+| Device (Playwright emulation) | Visit | LCP | CLS |
+|---|---|---|---|
+| Pixel 7 | first / repeat | 300 / 228 ms | 0 / 0 |
+| iPhone 13 | first / repeat | 208 / 184 ms | 0 / 0 |
+| Desktop 1440 | first / repeat | 224 / 208 ms | 0.033 / 0.012 |
+
+Fixed during QA: mobile CLS 0.23 (font swap + loader blade animated with `left`) → fonts embedded, blade on `transform`, no scroll lock under the loader → 0 on phones, < 0.04 on desktop (Google "good" < 0.1).
+
+## Opening from disk
+
+At the client's request the Google Map must be visible, and the site must also work when `dist/index.html` is opened by double-click. Verified: page opened via `file://` renders fully (styles, fonts, WebGL, loader) and inserts the Google Maps iframe.
 
 ## Visual inspection
 
@@ -44,6 +51,6 @@ Every screenshot in `qa/screenshots/` was reviewed. Issues found and fixed durin
 | Composition | 9 | 12-col editorial grid, hairline menu board, rhythm of light/dark bands |
 | Responsiveness | 9 | 5 widths screenshot-verified, zero overflow |
 | Commercial effectiveness | 9 | Call in header on every page, live open status, three map apps, honest quote model. Would reach 10 with owner photos and prices |
-| Performance | 9 | ≈ 222 kB, 7 requests, CLS ≈ 0; not field-tested on mid-range phones |
+| Performance | 9 | ≈ 296 kB, 3 requests, CLS 0 on phones; not field-tested on mid-range phones |
 | Accessibility | 9 | Keyboard, skip link, reduced motion, no-JS, contrast ≥ 4.5:1; no screen-reader test run |
-| Technical quality | 9 | 163 automated checks, no console errors, static output, CSP headers file |
+| Technical quality | 9 | 162 automated checks, works from server and from disk, no console errors, static output, CSP headers file |

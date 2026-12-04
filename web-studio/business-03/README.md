@@ -18,7 +18,7 @@ Independently developed and offered for purchase — **not yet authorised or pub
 
 ## Stack
 
-Static HTML + CSS + vanilla JS, built with **Vite 6** (multi-page). No framework, no runtime dependencies. One hand-written WebGL 1 shader (`src/js/hero-gl.js`). Self-hosted OFL fonts. Output: ~490 kB `dist/` folder, ~222 kB transferred for the home page.
+Static HTML + CSS + vanilla JS, built with **Vite 6** (multi-page). No framework, no runtime dependencies. One hand-written WebGL 1 shader (`src/js/hero-gl.js`). Self-hosted OFL fonts. Output: one stylesheet (fonts embedded) + one script; ≈ 296 kB for the home page in 3 requests (plus the Google Map).
 
 ```
 index.html, services.html, visit.html, privacy.html, accessibility.html, 404.html
@@ -28,6 +28,7 @@ src/styles/         base (tokens, type, buttons), chrome (header/footer/loader/c
 src/fonts/          woff2 + licences
 public/             favicon, icon, OG image, robots.txt, manifest, _headers (security headers)
 scripts/seo.mjs     sitemap + robots for launch builds
+scripts/file-compat.mjs  makes dist/ open correctly from disk (file://)
 scripts/og/         OG image generator
 qa/                 run-qa.mjs, results, log, screenshots
 docs/               RESEARCH, REFERENCES, DESIGN, QA, OWNER_ACTIONS, SALES_PROPOSAL, ASSET_LICENSES
@@ -46,7 +47,7 @@ npm run preview    # serve dist/ at http://localhost:4173
 npm run qa         # needs `npm run preview` running + Playwright with Chromium installed
 ```
 
-Open the site through a server (`npm run preview` or any static host), not by double-clicking `dist/index.html`: browsers block ES modules on `file://`.
+`dist/` works both from a web server and **opened directly from disk** — double-click `dist/index.html` (fonts are embedded in the stylesheet and the script is a single classic file; `scripts/file-compat.mjs` enforces this on every build). The Google Map shows in both cases when the computer is online.
 
 ## Preview vs launch
 

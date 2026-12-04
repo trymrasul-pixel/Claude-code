@@ -14,7 +14,7 @@
 2. **One tap to call** — phone number in the header of every page; large call buttons on mobile.
 3. **One tap to navigate** — Google Maps, Apple Maps and Waze buttons.
 4. **Shows up properly in Google** — page titles, descriptions, LocalBusiness (AutoWash) structured data with hours, sitemap generation for the real domain.
-5. **Looks like a serious business** — a custom design, not a template: interactive water-bead render, Chicago typography, fast loading (~220 kB total, no tracking).
+5. **Looks like a serious business** — a custom design, not a template: interactive water-bead render, Chicago typography, fast loading (≈ 300 kB, no tracking).
 6. **Real Google Map, no tracking** — your location on a live Google Map on the home and directions pages; no cookies or analytics of the site's own, and visitors can switch the map off.
 7. **Easy to keep** — static files, free or near-free hosting, no plugins to update.
 
@@ -64,7 +64,7 @@ Rules: present it honestly as an **independently made website that is available 
 ## Presentation link
 
 No public link was created: publishing a site that looks like the business's official website without permission would be misleading. To present:
-- **On a device:** `npm run build && npm run preview`, open on a laptop/tablet, or copy `dist/` to the phone-friendly local server of your choice.
+- **On a device:** open `dist/index.html` directly (works offline-from-disk; the Google Map needs internet), or `npm run preview`.
 - **Private online preview (optional):** Cloudflare Pages + Cloudflare Access (email-gated) or Netlify with password protection (paid plans). The preview build already ships `noindex`, a disallow-all `robots.txt`, and a visible "independent design preview" ribbon — but `noindex` is **not** privacy; use access control.
 
 ## Hand-over / transfer

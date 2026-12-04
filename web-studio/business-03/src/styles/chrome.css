@@ -251,7 +251,6 @@
   color: var(--rinse);
   animation: loader-failsafe 0.4s 6s forwards;
 }
-.js.is-loading body { overflow: hidden; }
 @keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
 
 .loader__plate {

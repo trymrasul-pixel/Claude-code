@@ -45,7 +45,7 @@ main { display: block; }
   width: max-content;
   max-width: 100%;
 }
-.hero__line { display: block; }
+.hero__line { display: block; white-space: nowrap; }
 .hero__line--serif {
   font-family: var(--f-serif);
   font-style: italic;

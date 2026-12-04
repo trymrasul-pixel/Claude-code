@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/seo.mjs",
-    "build:launch": "PREVIEW=false vite build && PREVIEW=false node scripts/seo.mjs",
+    "build": "vite build && node scripts/file-compat.mjs && node scripts/seo.mjs",
+    "build:launch": "PREVIEW=false vite build && node scripts/file-compat.mjs && PREVIEW=false node scripts/seo.mjs",
     "preview": "vite preview --port 4173",
     "qa": "node qa/run-qa.mjs"
   },
