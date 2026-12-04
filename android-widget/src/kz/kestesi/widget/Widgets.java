@@ -100,6 +100,16 @@ final class Widgets {
         return now == base ? -1 : now;
     }
 
+    private static boolean fitsAsIs(Context ctx, RemoteViews v, int[] dm) {
+        try {
+            float d = ctx.getResources().getDisplayMetrics().density;
+            android.view.View root = v.apply(ctx, new android.widget.FrameLayout(ctx));
+            return Fit.check(root, Math.round(dm[0] * d), Math.round(dm[1] * d), false).ok();
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
     static String sizeLabel(Context ctx, int widgetId, Type t) {
         int r = resized(ctx, widgetId, false);
         return r < 0 ? t.size : Cards.SIZE_NAMES[r] + ", растянут";
@@ -120,17 +130,23 @@ final class Widgets {
         for (Type t : TYPES) {
             for (int id : idsOf(ctx, t)) {
                 int cls = resized(ctx, id, true);
+                int[] dm = Cards.dims(ctx, id);
                 RemoteViews v = null;
-                if (cls >= 0) {
-                    // растянули: рисуем тем же видом из карточной системы, под новый размер
+                if (cls < 0) {
+                    v = build(ctx, t, bgOf(ctx, id, t), st, tm);
+                    // родной дизайн — только если он целиком помещается в настоящий размер
+                    if (dm != null && !fitsAsIs(ctx, v, dm)) { v = null; cls = Cards.measured(ctx, id); }
+                }
+                if (v == null) {
+                    // растянули или родной не влез: тот же вид из карточной системы, подогнанный под размер
                     try {
                         Kinds.Kind k = KSchedule.kindFor(t.key);
-                        v = Cards.render(ctx, Kinds.build(ctx, k, cls, id), bgOf(ctx, id, t), cls, id);
+                        v = Cards.renderFit(ctx, Kinds.build(ctx, k, cls, id), bgOf(ctx, id, t), cls, id, dm[0], dm[1]);
                     } catch (Exception e) {
                         android.util.Log.w("Widgets", "resized " + id, e);
+                        v = build(ctx, t, bgOf(ctx, id, t), st, tm);
                     }
                 }
-                if (v == null) v = build(ctx, t, bgOf(ctx, id, t), st, tm);
                 mgr.updateAppWidget(id, v);
                 any = true;
             }

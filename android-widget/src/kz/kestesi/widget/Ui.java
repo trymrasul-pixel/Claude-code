@@ -149,7 +149,7 @@ final class Ui {
         View v;
         try {
             Card card = Kinds.build(c, k, size, 0);
-            v = Cards.render(c, card, bg, size, 0).apply(c, frame);
+            v = Cards.renderFit(c, card, bg, size, 0, Cards.PREVIEW_DP[size][0], Cards.PREVIEW_DP[size][1]).apply(c, frame);
         } catch (Exception e) {
             android.util.Log.w("Ui", "preview " + k.id, e);
             v = text(c, k.title, 15, 0xFFFFFFFF, "sans-serif-medium");

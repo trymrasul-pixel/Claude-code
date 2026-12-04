@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 48);
 
         // Шапка
-        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v3.1", Ui.MUTED));
+        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v3.2", Ui.MUTED));
         TextView title = Ui.text(this, "Сабақ\nкестесі", 46, Ui.INK, "serif");
         title.setLineSpacing(0, 0.92f);
         content.addView(title, Ui.margins(this, 0, 10, 0, 0));

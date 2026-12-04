@@ -43,7 +43,6 @@ final class Card {
     long chronoTarget, chronoFrom; String chronoFmt; boolean chronoUp;
 
     int progress = -1;        // 0..1000
-    int maxRows;              // >0 — сколько строк списка помещается в 2×2 и 4×2 (строки короткие, в одну линию)
 
     Btn[] buttons = new Btn[0];
     Row[] rows = new Row[0];

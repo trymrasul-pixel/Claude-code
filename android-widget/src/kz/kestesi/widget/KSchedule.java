@@ -32,7 +32,6 @@ final class KSchedule {
                 status(card, st);
                 card.rows(rows(st, size, size == L ? 0 : focus(st), size == S));
                 if (size == L) card.foot(lessons(st) + " · " + st.dayStart + "–" + st.dayEnd);
-                card.maxRows = size == S ? 3 : 4;
                 card.value = st.big;
                 card.valueRole = st.accent ? Card.ACCENT : Card.TEXT;
                 break;
@@ -80,7 +79,6 @@ final class KSchedule {
                             .roles(on ? Card.ACCENT : Card.DIM, on ? Card.TEXT : Card.DIM, Card.DIM);
                 }
                 card.rows(rows);
-                card.maxRows = size == S ? 5 : 4;
                 // 4×1: какой день показываем и его уроки
                 card.value = Schedule.DAY_NAMES[st.dow];
                 if (size == W) card.sub = Schedule.LESSONS[st.dow].length + " сабақ · " + st.dayStart + "–" + st.dayEnd;
@@ -103,7 +101,6 @@ final class KSchedule {
                 else if (today && st.nxt >= 0) { card.value = st.rows[st.nxt].time.substring(0, 5); card.sub = "басы · " + st.rows[st.nxt].subject; }
                 else { card.value = st.dayStart; card.sub = st.header + " · бірінші сабақ"; }
                 card.valueRole = Card.ACCENT;
-                card.maxRows = size == S ? 3 : 4;
                 if (size == L) card.foot(lessons(st) + " · " + st.dayStart + "–" + st.dayEnd);
                 break;
             }
@@ -140,7 +137,6 @@ final class KSchedule {
                 card.rows(rows);
                 card.value = tm.rows[0].subject;
                 card.sub = tm.dayStart + " · " + lessons(tm);
-                card.maxRows = size == S ? 3 : 4;
                 if (size == L) card.foot(lessons(tm) + " · " + tm.dayStart + "–" + tm.dayEnd);
                 break;
             }
