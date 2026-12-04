@@ -1,0 +1,129 @@
+PASS  index.html @390: loads (HTTP 200)
+PASS  index.html @390: no console errors
+PASS  index.html @390: no horizontal overflow  — overflow 0px
+PASS  index.html @390: exactly one h1
+PASS  privacy.html @390: loads (HTTP 200)
+PASS  privacy.html @390: no console errors
+PASS  privacy.html @390: no horizontal overflow  — overflow 0px
+PASS  privacy.html @390: exactly one h1
+PASS  accessibility.html @390: loads (HTTP 200)
+PASS  accessibility.html @390: no console errors
+PASS  accessibility.html @390: no horizontal overflow  — overflow 0px
+PASS  accessibility.html @390: exactly one h1
+PASS  404.html @390: loads (HTTP 200)
+PASS  404.html @390: no console errors
+PASS  404.html @390: no horizontal overflow  — overflow 0px
+PASS  404.html @390: exactly one h1
+PASS  index.html @768: loads (HTTP 200)
+PASS  index.html @768: no console errors
+PASS  index.html @768: no horizontal overflow  — overflow 0px
+PASS  index.html @768: exactly one h1
+PASS  privacy.html @768: loads (HTTP 200)
+PASS  privacy.html @768: no console errors
+PASS  privacy.html @768: no horizontal overflow  — overflow 0px
+PASS  privacy.html @768: exactly one h1
+PASS  accessibility.html @768: loads (HTTP 200)
+PASS  accessibility.html @768: no console errors
+PASS  accessibility.html @768: no horizontal overflow  — overflow 0px
+PASS  accessibility.html @768: exactly one h1
+PASS  404.html @768: loads (HTTP 200)
+PASS  404.html @768: no console errors
+PASS  404.html @768: no horizontal overflow  — overflow 0px
+PASS  404.html @768: exactly one h1
+PASS  index.html @1280: loads (HTTP 200)
+PASS  index.html @1280: no console errors
+PASS  index.html @1280: no horizontal overflow  — overflow 0px
+PASS  index.html @1280: exactly one h1
+PASS  privacy.html @1280: loads (HTTP 200)
+PASS  privacy.html @1280: no console errors
+PASS  privacy.html @1280: no horizontal overflow  — overflow 0px
+PASS  privacy.html @1280: exactly one h1
+PASS  accessibility.html @1280: loads (HTTP 200)
+PASS  accessibility.html @1280: no console errors
+PASS  accessibility.html @1280: no horizontal overflow  — overflow 0px
+PASS  accessibility.html @1280: exactly one h1
+PASS  404.html @1280: loads (HTTP 200)
+PASS  404.html @1280: no console errors
+PASS  404.html @1280: no horizontal overflow  — overflow 0px
+PASS  404.html @1280: exactly one h1
+PASS  index.html @1440: loads (HTTP 200)
+PASS  index.html @1440: no console errors
+PASS  index.html @1440: no horizontal overflow  — overflow 0px
+PASS  index.html @1440: exactly one h1
+PASS  index.html: preview build is noindex
+PASS  privacy.html @1440: loads (HTTP 200)
+PASS  privacy.html @1440: no console errors
+PASS  privacy.html @1440: no horizontal overflow  — overflow 0px
+PASS  privacy.html @1440: exactly one h1
+PASS  privacy.html: preview build is noindex
+PASS  accessibility.html @1440: loads (HTTP 200)
+PASS  accessibility.html @1440: no console errors
+PASS  accessibility.html @1440: no horizontal overflow  — overflow 0px
+PASS  accessibility.html @1440: exactly one h1
+PASS  accessibility.html: preview build is noindex
+PASS  404.html @1440: loads (HTTP 200)
+PASS  404.html @1440: no console errors
+PASS  404.html @1440: no horizontal overflow  — overflow 0px
+PASS  404.html @1440: exactly one h1
+PASS  404.html: preview build is noindex
+PASS  index.html @1920: loads (HTTP 200)
+PASS  index.html @1920: no console errors
+PASS  index.html @1920: no horizontal overflow  — overflow 0px
+PASS  index.html @1920: exactly one h1
+PASS  privacy.html @1920: loads (HTTP 200)
+PASS  privacy.html @1920: no console errors
+PASS  privacy.html @1920: no horizontal overflow  — overflow 0px
+PASS  privacy.html @1920: exactly one h1
+PASS  accessibility.html @1920: loads (HTTP 200)
+PASS  accessibility.html @1920: no console errors
+PASS  accessibility.html @1920: no horizontal overflow  — overflow 0px
+PASS  accessibility.html @1920: exactly one h1
+PASS  404.html @1920: loads (HTTP 200)
+PASS  404.html @1920: no console errors
+PASS  404.html @1920: no horizontal overflow  — overflow 0px
+PASS  404.html @1920: exactly one h1
+PASS  link /index.html → 200
+PASS  link /privacy.html → 200
+PASS  link /accessibility.html → 200
+PASS  link /404.html → 200
+PASS  external links are map services only  — https://www.google.com/maps/search/?api=1&query=5835+W+Grand+Ave+Chicago+IL+60639, https://maps.apple.com/?address=5835+W+Grand+Ave,+Chicago,+IL+60639&q=DC+Auto+Spa+%26+Detailing, https://www.waze.com/ul?q=5835%20W%20Grand%20Ave%20Chicago%20IL%2060639&navigate=yes, https://policies.google.com/privacy
+PASS  loader shows on first visit
+PASS  loader clears on its own  — 1295 ms incl. screenshot
+PASS  loader does not replay within the session
+PASS  notice visible on first visit
+PASS  real Google Map iframe embedded by default  — https://maps.google.com/maps?q=5835+W+Grand+Ave,+Chicago,+IL+60639&t=m&z=16&ie=UTF8&iwloc=&output=embed
+PASS  browser requests the Google map  — 1 request(s) (blocked by this sandbox's network, expected to render on the open web)
+PASS  "Keep map on" and "Turn map off" equally prominent
+PASS  "Turn map off" removes the map
+PASS  opt-out stored
+PASS  opt-out persists across reload (no notice, no map, no Google request)
+PASS  opt-out applies across pages (no notice, no Google request)
+PASS  footer link opens preferences dialog
+PASS  dialog toggle reflects current choice (off)
+PASS  turning map back on restores it
+PASS  "Reject optional" removes it again
+PASS  Escape closes dialog
+PASS  in-place "Show Google Map" works
+PASS  GPC signal acknowledged in notice
+PASS  GPC: no map, no Google request
+PASS  first Tab focuses skip link
+PASS  mobile menu opens
+PASS  aria-expanded true
+PASS  Escape closes mobile menu
+PASS  primary CTA opens directions to 5835 W Grand Ave  — https://www.google.com/maps/search/?api=1&query=5835+W+Grand+Ave+Chicago+IL+60639
+PASS  main tap targets ≥ 40px tall  — []
+PASS  reduced motion: no loader
+PASS  reduced motion: hero renders (still frame) and headline visible
+PASS  reduced motion: render is still (no animation loop)  — 32078 vs 32078
+PASS  no-JS: loader hidden
+PASS  no-JS: all 7 days of hours present
+PASS  no-JS: headline and directions visible
+PASS  hero WebGL scene renders
+PASS  before/after slider: arrow keys move it  — 50 -> 58
+PASS  before/after slider: Home goes to minimum
+PASS  before/after slider: drag moves it  — -> 76
+PASS  live open/closed status set (Chicago time)  — status is-closed
+PASS  today is marked in the hours strip
+PASS  timecode clock ticks  — 05:26:38 -> 05:26:39
+
+127/127 checks passed

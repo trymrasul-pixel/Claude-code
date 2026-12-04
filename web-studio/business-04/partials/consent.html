@@ -1,0 +1,39 @@
+<section class="consent" data-consent aria-labelledby="consent-title" hidden>
+      <p class="consent__tag" id="consent-title">[ Privacy ] No trackers on this site</p>
+      <p class="consent__text">No analytics, no ad cookies. Our location is shown on an embedded <strong>Google Map</strong>; when it loads, Google may set cookies and receive your IP address. You can turn it off. <a href="./privacy.html#cookies">Details</a></p>
+      <p class="consent__gpc" data-consent-gpc hidden>Your browser sends a Global Privacy Control signal, so the Google Map is off. You can turn it on.</p>
+      <div class="consent__actions">
+        <button class="btn btn--bone" type="button" data-consent-accept>Keep map on</button>
+        <button class="btn btn--bone" type="button" data-consent-reject>Turn map off</button>
+        <button class="btn btn--ghost" type="button" data-consent-manage>Manage</button>
+      </div>
+    </section>
+    <dialog class="consent-dialog" data-consent-dialog aria-labelledby="consent-dialog-title">
+      <form method="dialog" class="consent-dialog__form">
+        <p class="slate">Privacy choices</p>
+        <h2 id="consent-dialog-title">What this site loads</h2>
+        <p>Your choice is stored in this browser only (localStorage) and can be changed any time from the footer.</p>
+        <fieldset>
+          <legend class="visually-hidden">Categories</legend>
+          <div class="pref">
+            <div class="pref__text">
+              <h3>Essential storage</h3>
+              <p>Remembers this choice and whether the opening animation already played. No cookies; nothing leaves your device.</p>
+            </div>
+            <span class="pref__fixed">Always on</span>
+          </div>
+          <div class="pref">
+            <div class="pref__text">
+              <h3><label for="pref-maps">Embedded Google Map</label></h3>
+              <p>Shows our location on an interactive map. Loaded from Google, which may set cookies and process your IP address under Google’s privacy policy.</p>
+            </div>
+            <span class="switch"><input type="checkbox" id="pref-maps" role="switch" data-pref-maps><span aria-hidden="true"></span></span>
+          </div>
+        </fieldset>
+        <div class="consent-dialog__actions">
+          <button class="btn btn--amber" value="save" data-consent-save>Save choices</button>
+          <button class="btn btn--bone" value="accept" data-consent-accept-all>Allow all</button>
+          <button class="btn btn--bone" value="reject" data-consent-reject-all>Reject optional</button>
+        </div>
+      </form>
+    </dialog>

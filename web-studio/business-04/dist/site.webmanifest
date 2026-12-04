@@ -1,0 +1,12 @@
+{
+  "name": "DC Auto Spa & Detailing",
+  "short_name": "DC Auto Spa",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
