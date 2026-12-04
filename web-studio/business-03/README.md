@@ -63,10 +63,17 @@ Copy `.env.example` → `.env` to set these permanently. **Only use a confirmed 
 
 ## Deploy (after the owner's written approval)
 
-Any static host works; deploy the `dist/` folder.
-- **Netlify:** drag-and-drop `dist/`, or connect the repo with build command `npm run build:launch`, publish directory `dist`, env `SITE_URL`. `_headers` is applied automatically.
-- **Cloudflare Pages:** build command `npm run build:launch`, output `dist`, env `SITE_URL` and `PREVIEW=false`. `_headers` supported.
-- **Other hosts:** upload `dist/`; set `404.html` as the error page; copy the headers from `public/_headers` into the server config.
+Any static host works; what gets deployed is the **built `dist/` folder** (it must have `index.html` at its root).
+
+**Cloudflare Pages — direct upload (no Git):** Workers & Pages → Create → Pages → *Upload assets* → upload **`business-03-cloudflare-pages.zip`** (the contents of `dist/`, `index.html` at the root) or drag the `dist` folder itself. Do **not** upload the source zip: its root is `business-03/`, so Cloudflare finds no `index.html` and answers HTTP 404.
+
+**Cloudflare Pages — from Git:** root directory `web-studio/business-03`, build command `npm run build` (or `npm run build:launch` with env `SITE_URL`), build output directory `dist`.
+
+**Netlify:** drag-and-drop `dist/` (or the Cloudflare zip contents), or connect the repo with base directory `web-studio/business-03`, build `npm run build:launch`, publish `dist`.
+
+**Other hosts:** upload the contents of `dist/`; set `404.html` as the error page; copy the headers from `public/_headers` into the server config.
+
+`_headers` (security headers incl. CSP) is applied automatically by Cloudflare Pages and Netlify. It allows the embedded fonts (`font-src 'self' data:`) and the Google Map frame.
 
 Private preview for the sales pitch: put the preview build behind Cloudflare Access or Netlify password protection — `noindex` alone is not privacy.
 

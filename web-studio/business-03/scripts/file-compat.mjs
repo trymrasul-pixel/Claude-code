@@ -10,6 +10,13 @@ for (const f of readdirSync('dist').filter((n) => n.endsWith('.html'))) {
   html = html.replace(/<link rel="stylesheet" crossorigin href=/g, '<link rel="stylesheet" href=');
   writeFileSync(`dist/${f}`, html);
 }
+// 404.html is served by hosts at any missing path (e.g. /a/b), so its links and
+// assets must be root-absolute rather than relative.
+{
+  let html = readFileSync('dist/404.html', 'utf8');
+  html = html.replace(/(href|src)="\.\//g, '$1="/');
+  writeFileSync('dist/404.html', html);
+}
 for (const f of readdirSync('dist/assets').filter((n) => n.endsWith('.js'))) {
   const js = readFileSync(`dist/assets/${f}`, 'utf8');
   if (/(^|[;\n])\s*(import|export)\s/.test(js) || /\bimport\(/.test(js) || /import\.meta/.test(js)) {

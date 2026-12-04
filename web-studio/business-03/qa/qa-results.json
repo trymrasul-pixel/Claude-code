@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4173",
-  "at": "2026-12-04T08:58:59.385Z",
+  "at": "2026-12-04T10:21:05.195Z",
   "total": 162,
   "failed": 0,
   "results": [
@@ -677,7 +677,7 @@
     {
       "name": "loader clears on its own",
       "pass": true,
-      "detail": "1754 ms incl. screenshot"
+      "detail": "1905 ms incl. screenshot"
     },
     {
       "name": "loader does not replay within the session",
