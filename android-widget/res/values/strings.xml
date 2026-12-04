@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Сабақ кестесі</string>
+    <string name="widget_name">Сабақ кестесі · 9«А»</string>
+    <string name="widget_desc">Прозрачное расписание: текущий урок и время до звонка</string>
+</resources>
