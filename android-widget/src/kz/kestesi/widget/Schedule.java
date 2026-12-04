@@ -88,6 +88,10 @@ final class Schedule {
         long countdownTarget;         // момент, к которому идёт отсчёт (ms)
         boolean accent;               // янтарный (идёт урок) или голубой
         int progress = -1;            // 0..1000, -1 — нет урока
+        int cur = -1, nxt = -1;       // индекс текущего / следующего урока
+        int done;                     // сколько уроков уже прошло (или идёт)
+        int dayProgress;              // прогресс учебного дня 0..1000
+        String dayStart, dayEnd;      // «13:40», «19:00»
         Row[] rows;
         long nextUpdate;              // когда перерисовать виджет (ms)
     }
@@ -152,6 +156,17 @@ final class Schedule {
         }
 
         int firstStart = toMin(t[0][0]);
+        int lastEnd = toMin(t[lessons.length - 1][1]);
+        st.cur = cur;
+        st.nxt = nxt;
+        st.dayStart = t[0][0];
+        st.dayEnd = t[lessons.length - 1][1];
+        if (offset == 0) {
+            int d = 0;
+            for (Row r : st.rows) if (r.state == PAST || r.state == NOW) d++;
+            st.done = d;
+            st.dayProgress = (int) Math.round(Math.max(0, Math.min(1, (nowMin - firstStart) / (lastEnd - firstStart))) * 1000);
+        }
         if (offset > 0) {
             st.big = lessons[0];
             st.small = "бірінші сабақ · " + t[0][0];
@@ -189,6 +204,39 @@ final class Schedule {
         st.nextUpdate = next;
         return st;
     }
+
+    /** Следующий учебный день строго после сегодняшнего (для виджета «Ертең»). */
+    static State nextDay(Calendar now) {
+        Calendar c = (Calendar) now.clone();
+        c.set(Calendar.HOUR_OF_DAY, 23);
+        c.set(Calendar.MINUTE, 59);
+        c.set(Calendar.SECOND, 59);
+        return compute(c);
+    }
+
+    /** Короткое название предмета для недельной сетки. */
+    static String shortName(String s) {
+        switch (s) {
+            case "Сынып сағаты": return "Сынып";
+            case "Орыс тілі": return "Орыс т.";
+            case "Шетел тілі": return "Шетел т.";
+            case "Қазақ тілі": return "Қазақ т.";
+            case "Қазақстан тарихы": return "Қаз.тар.";
+            case "Дүниежүзі тарихы": return "Д.тарих";
+            case "Жеке қауіпсіздік": return "Ж.қауіпс.";
+            case "Дене шынықтыру": return "Дене";
+            case "Информатика": return "Инф.";
+            case "География": return "Геогр.";
+            case "Геометрия": return "Геом.";
+            case "Биология": return "Биол.";
+            case "Заң мен тәртіп": return "Заң";
+            case "Спорттық ойын": return "Спорт";
+            case "Әдебиет": return "Әдеб.";
+            default: return s;
+        }
+    }
+
+    static final String[] DAY_SHORT = {"", "Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"};
 
     private static long at(Calendar dayStart, int addDays, int minuteOfDay) {
         Calendar c = (Calendar) dayStart.clone();

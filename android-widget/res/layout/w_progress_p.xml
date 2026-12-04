@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/bg"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:clipToOutline="true"
+        android:background="@drawable/clip_round"
+        android:src="@drawable/bg_midnight" />
+
+    <LinearLayout android:id="@+id/content"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" 
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="14dp" android:paddingBottom="14dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/header" style="@style/P.Meta"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="Бүгін · Сс" android:layout_weight="1" />
+            <TextView android:id="@+id/cls" style="@style/P.Meta"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:baselineAligned="true" android:orientation="horizontal">
+            <TextView android:id="@+id/count" style="@style/P.Big"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="3" android:textSize="44sp" />
+            <TextView android:id="@+id/total" style="@style/P.Big"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="/7" android:textSize="20sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/big" style="@style/P.Subj"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Физика" android:layout_marginTop="2dp" android:textSize="13sp" />
+        <TextView android:id="@+id/small" style="@style/P.Status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="аяқталуына 24:59 қалды" android:layout_marginTop="3dp" android:textSize="11.5sp" />
+        <Chronometer android:id="@+id/chrono" style="@style/P.Status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:textSize="11.5sp" android:visibility="gone" />
+        <ProgressBar android:id="@+id/progress"
+            style="@android:style/Widget.Material.ProgressBar.Horizontal"
+            android:layout_width="match_parent" android:layout_height="4dp"
+            android:minHeight="4dp" android:maxHeight="4dp"
+            android:layout_marginTop="10dp" android:layout_marginBottom="0dp"
+            android:max="1000" android:progress="420"
+            android:progressDrawable="@drawable/progress" />
+        <TextView android:id="@+id/range" style="@style/P.Meta"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="13:40 → 19:00" android:layout_marginTop="6dp" />
+    </LinearLayout>
+</FrameLayout>

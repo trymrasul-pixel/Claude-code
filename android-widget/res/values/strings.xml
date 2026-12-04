@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_widgets.py -->
 <resources>
     <string name="app_name">Сабақ кестесі</string>
-    <string name="widget_name">Сабақ кестесі · 9«А»</string>
-    <string name="widget_desc">Прозрачное расписание: текущий урок и время до звонка</string>
+    <string name="name_day">Расписание на день</string>
+    <string name="desc_day">Все уроки сегодня: время, текущий урок, отсчёт</string>
+    <string name="name_now">Сейчас</string>
+    <string name="desc_now">Текущий урок крупно и сколько осталось</string>
+    <string name="name_line">Строка</string>
+    <string name="desc_line">Урок и следующий урок в одну строку</string>
+    <string name="name_week">Неделя</string>
+    <string name="desc_week">Вся неделя сеткой, сегодня подсвечено</string>
+    <string name="name_bells">Звонки</string>
+    <string name="desc_bells">Расписание звонков на день</string>
+    <string name="name_clock">Часы и урок</string>
+    <string name="desc_clock">Большие часы, дата и текущий урок</string>
+    <string name="name_progress">Прогресс дня</string>
+    <string name="desc_progress">Сколько уроков прошло и полоса дня</string>
+    <string name="name_tomorrow">Завтра</string>
+    <string name="desc_tomorrow">Уроки следующего учебного дня</string>
+    <string name="name_mini">Мини</string>
+    <string name="desc_mini">Только урок и таймер</string>
 </resources>

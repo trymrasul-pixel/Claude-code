@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_widgets.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/bg"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:clipToOutline="true"
+        android:background="@drawable/clip_round"
+        android:src="@drawable/bg_glass_dark" />
+
+    <LinearLayout android:id="@+id/content"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/big" style="@style/P.Big"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Физика" android:textSize="18sp" />
+        <TextView android:id="@+id/small" style="@style/P.Status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="аяқталуына 24:59 қалды" android:layout_marginTop="3dp" android:textSize="11.5sp" />
+        <Chronometer android:id="@+id/chrono" style="@style/P.Status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:textSize="11.5sp" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" android:gravity="end" android:orientation="vertical">
+            <TextView android:id="@+id/nextlbl" style="@style/P.Meta"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Келесі" />
+            <TextView android:id="@+id/next" style="@style/P.Subj"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Қазақ тілі · 16:00" android:layout_marginTop="4dp" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

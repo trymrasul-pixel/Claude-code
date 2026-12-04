@@ -32,7 +32,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes"
 aapt2 compile --dir res -o "$OUT/res.zip"
 aapt2 link -I "$FRAMEWORK" --manifest AndroidManifest.xml \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0 \
+  --version-code 2 --version-name 2.0 \
   --java "$OUT/gen" -o "$OUT/unaligned.apk" "$OUT/res.zip"
 
 # 2. Java → class → dex
