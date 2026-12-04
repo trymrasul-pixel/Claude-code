@@ -20,4 +20,10 @@
     <string name="desc_tomorrow">Уроки следующего учебного дня</string>
     <string name="name_mini">Мини</string>
     <string name="desc_mini">Только урок и таймер</string>
+    <string name="card_desc">Любой из 100 виджетов: время, погода, дела, учёба, здоровье, деньги, привычки, связь, развлечения, дизайн</string>
+    <string name="card_s">Виджет 2×2 · 100 видов</string>
+    <string name="card_w">Виджет 4×1 · 100 видов</string>
+    <string name="card_m">Виджет 4×2 · 100 видов</string>
+    <string name="card_l">Виджет 4×4 · 100 видов</string>
+    <string name="translate_label">Перевести (Сабақ)</string>
 </resources>

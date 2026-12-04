@@ -6,14 +6,19 @@ final class Backgrounds {
     static final String[] CATEGORIES = {"Без фона", "Стекло", "Однотонные", "Градиенты", "Тетради и текстуры", "Сцены"};
 
     static final class Bg {
-        final String key, name;
+        final String key, name, file;
         final int category, res;
         final boolean raster, light, shadow;
         final int text, dim, accent, next;
 
         Bg(String key, String name, int category, int res, boolean raster,
            boolean light, boolean shadow, int accent, int next) {
-            this.key = key; this.name = name; this.category = category; this.res = res;
+            this(key, name, category, res, raster, light, shadow, accent, next, null);
+        }
+
+        Bg(String key, String name, int category, int res, boolean raster,
+           boolean light, boolean shadow, int accent, int next, String file) {
+            this.key = key; this.name = name; this.category = category; this.res = res; this.file = file;
             this.raster = raster; this.light = light; this.shadow = shadow;
             this.text = light ? 0xFFFFFFFF : 0xFF16161A;
             this.dim = light ? 0x8CFFFFFF : 0x8016161A;
@@ -78,8 +83,21 @@ final class Backgrounds {
         new Bg("neon", "Неон", 5, R.drawable.bg_neon, true, true, true, 0xFFF472B6, 0xFF67E8F9),
     };
 
+    /** Палитра для фото во весь виджет (светлый текст с тенью). */
+    static final Bg PHOTO = new Bg("photo", "Фото", -1, 0, true, true, true, 0xFFFFD27A, 0xFFBAE6FD);
+
+    /** Фото из интернета («net:<id>») или своё фото («photo:<файл>») — лежат в files/img. */
+    static Bg fileBg(String key) {
+        String file = key.startsWith("net:") ? "net_" + key.substring(4) + ".jpg" : key.substring(6);
+        String name = key.startsWith("net:") ? "Фото из интернета" : "Своё фото";
+        return new Bg(key, name, -1, 0, true, true, true, 0xFFFFD27A, 0xFFBAE6FD, file);
+    }
+
     static Bg byKey(String key) {
-        if (key != null) for (Bg b : ALL) if (b.key.equals(key)) return b;
+        if (key != null) {
+            if (key.startsWith("net:") || key.startsWith("photo:")) return fileBg(key);
+            for (Bg b : ALL) if (b.key.equals(key)) return b;
+        }
         return ALL[0];
     }
 

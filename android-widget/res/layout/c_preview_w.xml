@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_cards.py -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@drawable/bg_glass_dark" android:padding="16dp" android:gravity="center_vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Курык · погода"
+        android:textAllCaps="true" android:letterSpacing="0.16" android:textSize="10.5sp" android:textColor="#8CFFFFFF"
+        android:fontFamily="sans-serif-medium" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="−3°"
+        android:textSize="26sp" android:textColor="#FFFFFFFF" android:fontFamily="sans-serif-light"
+        android:layout_marginTop="4dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ясно · ветер 5 м/с"
+        android:textSize="12.5sp" android:textColor="#B3FFFFFF" android:layout_marginTop="4dp" />
+</LinearLayout>

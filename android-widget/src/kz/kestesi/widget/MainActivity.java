@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Widgets.updateAll(this);
+        Cards.updateAll(this);
         content.post(new Runnable() { @Override public void run() { render(); } });
     }
 
@@ -69,7 +70,7 @@ public class MainActivity extends Activity {
         if (width <= 0) width = getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 48);
 
         // Шапка
-        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v2", Ui.MUTED));
+        content.addView(Ui.kicker(this, Schedule.CLASS_NAME + "  ·  II кезең  ·  v3", Ui.MUTED));
         TextView title = Ui.text(this, "Сабақ\nкестесі", 46, Ui.INK, "serif");
         title.setLineSpacing(0, 0.92f);
         content.addView(title, Ui.margins(this, 0, 10, 0, 0));
@@ -94,8 +95,11 @@ public class MainActivity extends Activity {
         // Мои виджеты
         mine();
 
-        // Галерея
-        section("Виджеты", Widgets.TYPES.length + " видов · " + Backgrounds.ALL.length + " фонов");
+        // 100 виджетов по разделам
+        categories();
+
+        // Галерея расписания
+        section("Расписание", Widgets.TYPES.length + " видов · " + (Backgrounds.ALL.length + 100) + " фонов");
         for (int i = 0; i < Widgets.TYPES.length; i++) gallery(Widgets.TYPES[i], i, width);
 
         // Неделя
@@ -114,16 +118,66 @@ public class MainActivity extends Activity {
         content.addView(head, Ui.margins(this, 0, 14, 0, 6));
     }
 
+    private void categories() {
+        section("100 виджетов", "10 разделов");
+        content.addView(Ui.rule(this, Ui.INK, 1), Ui.margins(this, 0, 8, 0, 0));
+        for (int i = 0; i < Kinds.CATEGORIES.length; i++) {
+            final int cat = i;
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 16));
+            TextView n = Ui.text(this, String.format(java.util.Locale.US, "%02d", i + 1), 22, Ui.AMBER, "serif");
+            n.setFontFeatureSettings("tnum");
+            row.addView(n, new LinearLayout.LayoutParams(Ui.dp(this, 46), -2));
+            LinearLayout txt = new LinearLayout(this);
+            txt.setOrientation(LinearLayout.VERTICAL);
+            txt.addView(Ui.text(this, Kinds.CATEGORIES[i], 20, Ui.INK, "serif"));
+            txt.addView(Ui.text(this, Kinds.CATEGORY_NOTES[i], 13, Ui.MUTED, "sans-serif"), Ui.margins(this, 0, 4, 0, 0));
+            row.addView(txt, new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(Ui.text(this, "→", 20, Ui.INK, "serif"));
+            row.setClickable(true);
+            row.setBackgroundResource(android.R.drawable.list_selector_background);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, CatalogActivity.class).putExtra(CatalogActivity.EXTRA_CAT, cat));
+                }
+            });
+            content.addView(row);
+            content.addView(Ui.rule(this, Ui.RULE, 1));
+        }
+    }
+
     private void mine() {
-        int count = 0;
+        int count = Cards.allIds(this).length;
         for (Widgets.Type t : Widgets.TYPES) count += Widgets.idsOf(this, t).length;
         section("На экране", count == 0 ? "пока пусто" : count + " шт.");
         if (count == 0) {
-            TextView hint = Ui.text(this, "Добавьте виджет из списка ниже — или долгим нажатием на рабочем столе → Виджеты → «Сабақ кестесі». "
+            TextView hint = Ui.text(this, "Добавьте виджет из разделов ниже — или долгим нажатием на рабочем столе → Виджеты → «Сабақ кестесі». "
                     + "Фон меняется здесь же или долгим нажатием на сам виджет.", 13, Ui.MUTED, "sans-serif");
             hint.setLineSpacing(0, 1.25f);
             content.addView(hint, Ui.margins(this, 0, 6, 0, 0));
             return;
+        }
+        for (final int id : Cards.allIds(this)) {
+            Kinds.Kind k = Cards.kindOf(this, id);
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14));
+            LinearLayout txt = new LinearLayout(this);
+            txt.setOrientation(LinearLayout.VERTICAL);
+            txt.addView(Ui.text(this, k == null ? "Виджет не выбран" : k.name, 17, Ui.INK, "sans-serif"));
+            txt.addView(Ui.text(this, Cards.SIZE_NAMES[Cards.sizeOf(this, id)] + " · фон: " + Cards.bgOf(this, id, k).name, 13, Ui.MUTED, "sans-serif"),
+                    Ui.margins(this, 0, 4, 0, 0));
+            row.addView(txt, new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(Ui.kicker(this, "Настроить →", Ui.AMBER));
+            row.setClickable(true);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, CardConfigActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
+                }
+            });
+            content.addView(row);
+            content.addView(Ui.rule(this, Ui.RULE, 1));
         }
         for (Widgets.Type t : Widgets.TYPES) {
             for (final int id : Widgets.idsOf(this, t)) {

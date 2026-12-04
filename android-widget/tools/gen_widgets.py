@@ -287,6 +287,10 @@ def strings():
 '''
     for key, _, name, desc, *_ in TYPES:
         out += f'    <string name="name_{key}">{name}</string>\n    <string name="desc_{key}">{desc}</string>\n'
+    out += '    <string name="card_desc">Любой из 100 виджетов: время, погода, дела, учёба, здоровье, деньги, привычки, связь, развлечения, дизайн</string>\n'
+    for k, n in (("s", "2×2"), ("w", "4×1"), ("m", "4×2"), ("l", "4×4")):
+        out += f'    <string name="card_{k}">Виджет {n} · 100 видов</string>\n'
+    out += '    <string name="translate_label">Перевести (Сабақ)</string>\n'
     return out + "</resources>\n"
 
 
@@ -299,32 +303,95 @@ public class {cls} extends BaseWidget {{
 '''
 
 
+CARD_ACTIONS = """
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />"""
+
+PERMS = [
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    ("android.permission.SCHEDULE_EXACT_ALARM", 32),
+    "android.permission.USE_EXACT_ALARM",
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_WIFI_STATE",
+    ("android.permission.BLUETOOTH", 30),
+    "android.permission.ACTIVITY_RECOGNITION",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.CALL_PHONE",
+    "android.permission.READ_CALENDAR",
+    "android.permission.READ_MEDIA_IMAGES",
+    ("android.permission.READ_EXTERNAL_STORAGE", 32),
+    "android.permission.PACKAGE_USAGE_STATS",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.VIBRATE",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+    "android.permission.health.READ_HEART_RATE",
+]
+
+
 def manifest():
     recv = ""
     for key, cls, *_ in TYPES:
         extra = ""
         if cls == "ScheduleWidget":
-            extra = '''
+            extra = """
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />'''
-        recv += f'''
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />"""
+        recv += f"""
         <receiver android:name=".{cls}" android:label="@string/name_{key}" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />{extra}
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/info_{key}" />
         </receiver>
-'''
-    return f'''<?xml version="1.0" encoding="utf-8"?>
+"""
+    for k in "swml":
+        recv += f"""
+        <receiver android:name=".Card{k.upper()}" android:label="@string/card_{k}" android:exported="true">
+            <intent-filter>{CARD_ACTIONS}
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/card_{k}" />
+        </receiver>
+"""
+    perms = ""
+    for p in PERMS:
+        if isinstance(p, tuple):
+            perms += f'    <uses-permission android:name="{p[0]}" android:maxSdkVersion="{p[1]}" />\n'
+        elif p == "android.permission.PACKAGE_USAGE_STATS":
+            perms += f'    <uses-permission android:name="{p}" tools:ignore="ProtectedPermissions" />\n'
+        else:
+            perms += f'    <uses-permission android:name="{p}" />\n'
+    sheet = 'android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"'
+    clear = 'android:theme="@android:style/Theme.Translucent.NoTitleBar"'
+    return f"""<?xml version="1.0" encoding="utf-8"?>
 <!-- СГЕНЕРИРОВАНО tools/gen_widgets.py -->
 <manifest {A}
+    xmlns:tools="http://schemas.android.com/tools"
     package="{PKG}">
 
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+{perms}
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.android.systemui" />
+    </queries>
 
     <application
         android:label="@string/app_name"
@@ -338,6 +405,11 @@ def manifest():
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- объяснение, зачем пульс (Health Connect, Android 14+) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
         </activity>
 
         <activity android:name=".ConfigActivity" android:exported="true"
@@ -346,10 +418,52 @@ def manifest():
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".CardConfigActivity" android:exported="true"
+            android:excludeFromRecents="true" android:taskAffinity="{PKG}.config"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".CatalogActivity" android:exported="false" />
+        <activity android:name=".InputActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="{PKG}.quick" {clear} android:windowSoftInputMode="adjustResize|stateVisible" />
+        <activity android:name=".VoiceNoteActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="{PKG}.quick" />
+        <activity android:name=".BreathActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="{PKG}.quick" />
+        <activity android:name=".ConverterActivity" android:exported="false" android:taskAffinity="{PKG}.quick" />
+        <activity android:name=".TranslateActivity" android:exported="true" android:label="@string/translate_label"
+            android:taskAffinity="{PKG}.quick" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ScanActivity" android:exported="false" android:taskAffinity="{PKG}.quick" />
+        <activity android:name=".RecordActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="{PKG}.quick" {clear} />
+
+        <service android:name=".RecordService" android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <service android:name=".NetJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".MediaListener" android:exported="false" android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <provider android:name=".ImgProvider" android:authorities="{PKG}.img"
+            android:exported="false" android:grantUriPermissions="true" />
 {recv}
     </application>
 </manifest>
-'''
+"""
 
 
 if __name__ == "__main__":

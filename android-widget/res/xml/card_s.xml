@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_cards.py -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="102dp" android:minHeight="102dp"
+    android:minResizeWidth="102dp" android:minResizeHeight="40dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"
+    android:initialLayout="@layout/c_loading" android:previewLayout="@layout/c_preview_s"
+    android:previewImage="@drawable/preview" android:description="@string/card_desc"
+    android:configure="kz.kestesi.widget.CardConfigActivity"
+    android:widgetFeatures="reconfigurable" android:widgetCategory="home_screen" />

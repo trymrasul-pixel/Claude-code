@@ -108,12 +108,7 @@ final class Widgets {
 
     static RemoteViews build(Context ctx, Type t, Backgrounds.Bg bg, Schedule.State st, Schedule.State tm) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), bg.shadow ? t.layoutS : t.layoutP);
-        if (bg.res == 0) {
-            v.setViewVisibility(R.id.bg, View.GONE);
-        } else {
-            v.setViewVisibility(R.id.bg, View.VISIBLE);
-            v.setImageViewResource(R.id.bg, bg.res);
-        }
+        Cards.applyBg(ctx, v, bg);
         Ids ids = Ids.get(ctx);
         switch (t.key) {
             case "day":      day(v, bg, st, ids); break;

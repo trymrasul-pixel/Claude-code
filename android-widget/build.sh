@@ -32,14 +32,14 @@ rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes"
 aapt2 compile --dir res -o "$OUT/res.zip"
 aapt2 link -I "$FRAMEWORK" --manifest AndroidManifest.xml \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 2 --version-name 2.0 \
+  --version-code 3 --version-name 3.0 -A assets \
   --java "$OUT/gen" -o "$OUT/unaligned.apk" "$OUT/res.zip"
 
 # 2. Java → class → dex
-javac -nowarn --release 8 -encoding UTF-8 -cp "$ANDROID_ALL" -d "$OUT/classes" \
-  $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v -e 'warning: \[options\]' -e '^[0-9]* warning' || true
+javac -nowarn --release 8 -encoding UTF-8 -cp "$ANDROID_ALL:libs/zxing-core-3.3.3.jar" -d "$OUT/classes" \
+  $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v -e 'warning: \[options\]' -e '^[0-9]* warning' | tee "$OUT/javac.log" || true
 [ -f "$OUT/classes/kz/kestesi/widget/ScheduleWidget.class" ]
-dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/classes.dex" "$OUT/classes"
+dalvik-exchange --dex --min-sdk-version=26 --output="$OUT/classes.dex" "$OUT/classes" libs/zxing-core-3.3.3.jar
 (cd "$OUT" && zip -q -j unaligned.apk classes.dex)
 
 # 3. Выравнивание и подпись

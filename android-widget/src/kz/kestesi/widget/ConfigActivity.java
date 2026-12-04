@@ -17,8 +17,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Выбор фона для конкретного виджета: живое превью сверху,
@@ -30,7 +28,7 @@ public class ConfigActivity extends Activity {
     private Widgets.Type type;
     private Backgrounds.Bg chosen;
     private FrameLayout previewHolder;
-    private final List<View> tiles = new ArrayList<>();
+    private BgPicker picker;
     private CheckBox forAll;
 
     @Override
@@ -71,7 +69,9 @@ public class ConfigActivity extends Activity {
         list.setPadding(pad, Ui.dp(this, 4), pad, Ui.dp(this, 24));
         scroll.addView(list);
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-        buildGrid(list);
+        picker = new BgPicker(this, list, chosen.key, new BgPicker.Listener() {
+            @Override public void picked(Backgrounds.Bg bg) { chosen = bg; refreshPreview(); }
+        });
 
         // Низ: «для всех» + «Готово»
         page.addView(Ui.rule(this, Ui.RULE, 1));
@@ -109,101 +109,23 @@ public class ConfigActivity extends Activity {
         previewHolder.addView(Ui.preview(this, type, chosen, width));
     }
 
-    private void buildGrid(LinearLayout list) {
-        for (int cat = 0; cat < Backgrounds.CATEGORIES.length; cat++) {
-            List<Backgrounds.Bg> items = new ArrayList<>();
-            for (Backgrounds.Bg bg : Backgrounds.ALL) if (bg.category == cat) items.add(bg);
-            TextView h = Ui.text(this, Backgrounds.CATEGORIES[cat], 20, Ui.INK, "serif");
-            list.addView(h, Ui.margins(this, 0, 22, 0, 4));
-            TextView n = Ui.kicker(this, items.size() + " фонов", Ui.MUTED);
-            list.addView(n, Ui.margins(this, 0, 0, 0, 10));
-
-            LinearLayout row = null;
-            for (int i = 0; i < items.size(); i++) {
-                if (i % 3 == 0) {
-                    row = new LinearLayout(this);
-                    row.setOrientation(LinearLayout.HORIZONTAL);
-                    list.addView(row, Ui.margins(this, 0, 0, 0, 12));
-                }
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
-                lp.setMarginEnd(i % 3 == 2 ? 0 : Ui.dp(this, 10));
-                row.addView(tile(items.get(i)), lp);
-            }
-            // добить пустые места в последнем ряду
-            int rest = items.size() % 3;
-            if (rest != 0) for (int k = rest; k < 3; k++) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1);
-                lp.setMarginEnd(k == 2 ? 0 : Ui.dp(this, 10));
-                row.addView(new View(this), lp);
-            }
-        }
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (picker == null || !picker.onResult(req, res, data)) super.onActivityResult(req, res, data);
     }
 
-    private View tile(final Backgrounds.Bg bg) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-
-        FrameLayout pic = new FrameLayout(this);
-        GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(Ui.dp(this, 14));
-        pic.setBackground(shape);
-        pic.setClipToOutline(true);
-        pic.addView(Ui.wallpaper(this), new FrameLayout.LayoutParams(-1, -1));
-        if (bg.res != 0) {
-            ImageView iv = new ImageView(this);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            if (bg.raster) iv.setImageBitmap(Ui.thumb(this, bg.res, 4));
-            else iv.setImageDrawable(getDrawable(bg.res));
-            FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-1, -1);
-            int inset = Ui.dp(this, 7);
-            ip.setMargins(inset, inset, inset, inset);
-            pic.addView(iv, ip);
-        }
-        LinearLayout sample = new LinearLayout(this);
-        sample.setOrientation(LinearLayout.VERTICAL);
-        sample.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 10));
-        TextView aa = Ui.text(this, "Физика", 15, bg.text, "sans-serif-medium");
-        TextView tm = Ui.text(this, "24:59", 12, bg.accent, "sans-serif-medium");
-        if (bg.shadow) {
-            aa.setShadowLayer(Ui.dp(this, 3), 0, Ui.dp(this, 1), 0xD9000000);
-            tm.setShadowLayer(Ui.dp(this, 3), 0, Ui.dp(this, 1), 0xD9000000);
-        }
-        sample.addView(aa);
-        sample.addView(tm, Ui.margins(this, 0, 4, 0, 0));
-        pic.addView(sample, new FrameLayout.LayoutParams(-1, -1));
-
-        GradientDrawable sel = new GradientDrawable();
-        sel.setCornerRadius(Ui.dp(this, 14));
-        sel.setStroke(Ui.dp(this, 3), Ui.INK);
-        pic.setForeground(bg == chosen ? sel : null);
-        pic.setTag(sel);
-
-        box.addView(pic, new LinearLayout.LayoutParams(-1, Ui.dp(this, 78)));
-        TextView name = Ui.text(this, bg.name, 12, Ui.INK, "sans-serif");
-        name.setMaxLines(2);
-        box.addView(name, Ui.margins(this, 2, 6, 0, 0));
-        box.setClickable(true);
-        box.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { select(bg); }
-        });
-        tiles.add(pic);
-        pic.setContentDescription(bg.key);
-        return box;
-    }
-
-    private void select(Backgrounds.Bg bg) {
-        chosen = bg;
-        for (View p : tiles) {
-            FrameLayout f = (FrameLayout) p;
-            f.setForeground(bg.key.equals(f.getContentDescription()) ? (GradientDrawable) f.getTag() : null);
-        }
-        refreshPreview();
+    @Override
+    protected void onDestroy() {
+        if (picker != null) picker.close();
+        super.onDestroy();
     }
 
     private void save() {
         if (forAll.isChecked()) {
             for (Widgets.Type t : Widgets.TYPES)
                 for (int id : Widgets.idsOf(this, t)) Widgets.setBg(this, id, chosen.key);
+            for (int id : Cards.allIds(this)) Cards.setBg(this, id, chosen.key);
+            Cards.updateAll(this);
         }
         Widgets.setBg(this, widgetId, chosen.key);
         Widgets.updateAll(this);

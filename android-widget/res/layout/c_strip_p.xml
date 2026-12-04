@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- СГЕНЕРИРОВАНО tools/gen_cards.py -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:clipToOutline="true" android:background="@drawable/clip_round"
+        android:src="@drawable/bg_glass_dark" />
+
+    <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp">
+
+        <ImageView android:id="@+id/icon" android:layout_width="30dp" android:layout_height="30dp"
+            android:layout_marginEnd="12dp" android:scaleType="fitCenter" android:visibility="gone" />
+        <ImageView android:id="@+id/art" android:layout_width="44dp" android:layout_height="44dp"
+            android:layout_marginEnd="12dp" android:scaleType="fitCenter" android:visibility="gone" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10.5sp" android:fontFamily="sans-serif-medium" android:textColor="#8CFFFFFF" android:includeFontPadding="false" android:letterSpacing="0.16" android:textAllCaps="true" android:singleLine="true" android:ellipsize="end"  android:text="" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:baselineAligned="true" android:layout_marginTop="3dp">
+                <TextView android:id="@+id/value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:fontFamily="sans-serif-light" android:textColor="#FFFFFFFF" android:includeFontPadding="false" android:singleLine="true" android:ellipsize="end" android:fontFeatureSettings="tnum" android:text="" />
+                <Chronometer android:id="@+id/cbig" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textSize="40sp" android:fontFamily="sans-serif-light" android:textColor="#FFFFFFFF"
+                    android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:letterSpacing="-0.02" android:visibility="gone" />
+                <TextClock android:id="@+id/clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:format12Hour="h:mm" android:format24Hour="HH:mm" android:textSize="22sp"
+                    android:fontFamily="sans-serif-light" android:textColor="#FFFFFFFF" android:includeFontPadding="false"
+                    android:visibility="gone" />
+                <TextView android:id="@+id/unit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:fontFamily="sans-serif" android:textColor="#8CFFFFFF" android:includeFontPadding="false" android:layout_marginStart="4dp" android:singleLine="true" android:text="" />
+                <TextView android:id="@+id/sub" android:layout_width="0dp" android:layout_height="wrap_content" android:textSize="12.5sp" android:fontFamily="sans-serif" android:textColor="#8CFFFFFF" android:includeFontPadding="false" android:layout_weight="1" android:layout_marginStart="10dp" android:singleLine="true" android:ellipsize="end" android:text="" />
+            </LinearLayout>
+            <Chronometer android:id="@+id/chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:fontFeatureSettings="tnum" android:includeFontPadding="false" android:layout_marginTop="2dp" android:visibility="gone" />
+        </LinearLayout>
+        <TextView android:id="@+id/b1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:includeFontPadding="false" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="7dp" android:paddingBottom="7dp" android:background="@drawable/btn_on_dark" android:singleLine="true" android:layout_marginStart="6dp" android:visibility="gone" android:text="" />
+        <TextView android:id="@+id/b2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:includeFontPadding="false" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="7dp" android:paddingBottom="7dp" android:background="@drawable/btn_on_dark" android:singleLine="true" android:layout_marginStart="6dp" android:visibility="gone" android:text="" />
+    </LinearLayout>
+</FrameLayout>
