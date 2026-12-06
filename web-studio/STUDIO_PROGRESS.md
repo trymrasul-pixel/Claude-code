@@ -29,3 +29,19 @@ Next Chicago car washes (02, 05) need yet another direction (e.g. light/editoria
 
 - Build sandbox network: npm registry OK; Google, Yelp, Awwwards, Behance, finddax etc. blocked → research through search snippets only; Google Map rendering can't be screenshotted.
 - QA: `npm run preview` + `npm run qa` inside each project.
+
+---
+
+# USA-20 list (Master Prompt 3.3 — 20 businesses, received 2026-12-06)
+
+New projects go in `web-studio/usa-20/business-NN/` (the Chicago folders above are kept as they are). Lead 20 (Sima's Baking) is redesign-only, with the user's approval.
+
+| # | Business | Folder | Status | Notes |
+|---|---|---|---|---|
+| 01 | **The Custom Edge** — 2613 Weisenberger St, Suite 146, Fort Worth, TX | `usa-20/business-01/` | **site complete (preview build), sales pack ready** — 2026-12-06 | Suite conflict 146 (Goldie) vs 152 (Booksy); phone single-source (MapQuest); lead's Gmail + Instagram **unconfirmed**; licence record expired 2018 → owner must confirm. Booking = owner's Goldie page (link). 125/125 QA. Zips: `usa-20/business-01-the-custom-edge.zip` (source), `usa-20/business-01-cloudflare-pages.zip` (deploy) |
+| 02–20 | see the prompt file | — | not started | |
+
+## USA-20 business-01 design fingerprint (do not reuse)
+
+"Cut to fit": light tailor's order book on pattern-paper grid · Canvas 2D hair engraving trimmed by the pointer + chalk line reading inches · Fraunces / Schibsted Grotesk / IBM Plex Mono · paper `#efe8dc` + ink `#1d1a16` + oxblood `#6e261c` + brass rules · numbered plates I–V, tape-measure appointment, stitched price card, ledger hours · "tape & cut" loader (4 tape marks, oxblood cut through the wordmark) · claim-ticket privacy notice with perforated stub.
+Next barbers/salons in the list need a different direction (no pattern paper, no Fraunces, no engraving/ruler motif).

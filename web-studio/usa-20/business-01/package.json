@@ -1,0 +1,20 @@
+{
+  "name": "the-custom-edge-site",
+  "version": "1.0.0",
+  "description": "Independent website proposal for The Custom Edge, Fort Worth TX",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/file-compat.mjs && node scripts/seo.mjs",
+    "build:launch": "PREVIEW=false vite build && node scripts/file-compat.mjs && PREVIEW=false node scripts/seo.mjs",
+    "preview": "vite preview --port 4173",
+    "qa": "node qa/run-qa.mjs",
+    "og": "node scripts/og/make-og.mjs"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "private": true,
+  "type": "module"
+}
