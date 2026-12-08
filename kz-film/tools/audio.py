@@ -216,6 +216,11 @@ L += reverb(L); R += reverb(R, 2.6)
 FL += reverb(FL, 1.6) * 0.6; FR += reverb(FR, 1.7) * 0.6
 voice = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'assets/voice.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(np.float64)
 voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
+# words removed at the author's request, silenced in place so the picture stays in sync (narration seconds)
+MUTE = [(2.955, 4.000)]   # «оқушылар» in «Сәлеметсіңдер ме, оқушылар!»
+for a, b in MUTE:
+    i, j, f = int(a * SR), int(b * SR), int(0.012 * SR)
+    voice[i - f:i] *= np.linspace(1, 0, f); voice[i:j] = 0; voice[j:j + f] *= np.linspace(0, 1, f)
 venv = lp(np.abs(voice), 6); venv = venv / (venv.max() + 1e-9)
 duck = 1 - 0.6 * np.clip(venv * 4, 0, 1)                                    # ~-8 dB under speech
 music_g = 0.5 / (max(np.abs(L).max(), np.abs(R).max()) + 1e-9)
