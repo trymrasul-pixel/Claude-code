@@ -92,5 +92,5 @@ export function credit(ctx, t, o) {
   ctx.fillStyle = gx; ctx.fillRect(0, y - 150, W, H - y + 150); ctx.restore();
   const tw = reveal(ctx, o.name, x, y, t, t0, t1, { size: 58, font: SERIF, weight: 400, track: 0.02, trackFrom: 0.08, color: '#f6efe2', wipe: 1.4, dur: 2.0, fi: 0.9, fo: 0.8 });
   const k = easeInOut((t - t0 - 0.6) / 1.4) * a; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d9b46a'; ctx.fillRect(x, y + 24, Math.min(tw, 560) * k, 1.5); ctx.restore();
-  reveal(ctx, o.role, x, y + 78, t, t0 + 0.9, t1, { size: 29, weight: 600, track: 0.36, trackFrom: 0.2, color: '#f0d49a', wipe: 1.2, dur: 1.8, fi: 0.8, fo: 0.8 });
+  reveal(ctx, o.role, x, y + 78, t, t0 + (o.roleDelay ?? 0.9), t1, { size: 29, weight: 600, track: 0.36, trackFrom: 0.2, color: '#f0d49a', wipe: 1.2, dur: 1.8, fi: 0.8, fo: 0.8 });
 }

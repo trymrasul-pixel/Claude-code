@@ -17,6 +17,6 @@ export const INTRO_SHOTS = [
     over: { motes: { color: '#ffe0a0', alpha: 0.45, size: 3.2, light: [0.85, 0.3, 1100] },
             sparks: { cx: 0.43, cy: 0.42, rx: 0.2, ry: 0.5, color: '#ffd28a', n: 70, window: [8.1, 11.2] } },
     text: [{ type: 'title', kicker: T.kicker, title: T.title, x: 0.5, y: 0.5, t0: 4.2, t1: 8.7 },
-           { type: 'credit', name: T.name, role: T.role, x: 0.04, y: 0.835, t0: 9.0, t1: 14.6 }] },
+           { type: 'credit', name: T.name, role: T.role, x: 0.04, y: 0.835, t0: 9.0, t1: 14.6, roleDelay: 2.75 }] },
 ];
 for (let i = 0; i < INTRO_SHOTS.length; i++) { const n = INTRO_SHOTS[i + 1]; INTRO_SHOTS[i].t1 = n ? n.t0 + n.tin.dur : INTRO_DURATION; }

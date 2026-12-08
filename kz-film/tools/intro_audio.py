@@ -11,8 +11,9 @@ e = np.sqrt(lp(v ** 2, 30).clip(0)); hop = int(0.01 * SR)
 def quiet(near, span=0.35):
     a, b = int((near - span) * SR), int((near + span) * SR); w = int(0.06 * SR)
     c = np.convolve(e[a:b], np.ones(w) / w, 'same'); return (a + int(np.argmin(c))) / SR
-c1, c2 = quiet(2.27), quiet(5.70)
-segs = [(0.0, c1, 0.9), (c1, c2, 4.25), (c2, len(v) / SR, 9.0)]    # (from, to, place at)
+# the intro narration has three phrases — title / name / role — each placed on its card ("presents" card stays music-only)
+c1, c2 = 2.60, 5.05                                        # mid-pause, checked against 10 ms energy
+segs = [(0.0, c1, 4.6), (c1, c2, 9.1), (c2, len(v) / SR, 11.9)]    # (from, to, place at)
 voice = np.zeros(N)
 for a, b, at in segs:
     s = v[int(a * SR):int(b * SR)].copy(); f = int(0.012 * SR); s[:f] *= np.linspace(0, 1, f); s[-f:] *= np.linspace(1, 0, f)   # click-free edges only
