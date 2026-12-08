@@ -65,3 +65,32 @@ export function finale(ctx, t, o) {
   reveal(ctx, 'Өткенді білу —', x, y, t, t0, t1, { size: 68, font: SERIF, weight: 400, track: 0.02, trackFrom: 0.1, wipe: 1.2, fi: 1.0 });
   reveal(ctx, 'болашақты түсіну', x, y + 86, t, t0 + 0.75, t1, { size: 68, font: SERIF, weight: 400, track: 0.02, trackFrom: 0.1, gold: true, wipe: 1.3, fi: 1.0 });
 }
+// ---- opening titles ----
+// "X PRESENTS": small wide-tracked caps between two hairlines that draw outward
+export function presents(ctx, t, o) {
+  const { x, y, t0, t1 } = o; const a = vis(t, t0, t1, 1.0, 0.8); if (a <= 0) return;
+  const tw = reveal(ctx, o.text, x, y, t, t0, t1, { size: 32, weight: 500, track: 0.58, trackFrom: 0.35, align: 'center', color: '#f2dcab', wipe: 1.6, dur: 2.4, fi: 1.0, fo: 0.8, rise: 4 });
+  const k = easeInOut((t - t0 - 0.3) / 1.8) * a, len = 140 * k, gap = tw / 2 + 46;
+  ctx.save(); ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#c9a25c';
+  ctx.fillRect(x - gap - len, y - 9, len, 1.5); ctx.fillRect(x + gap, y - 9, len, 1.5); ctx.restore();
+}
+// main title: tracked kicker line over a large title, centred, with a gold rule between
+export function title(ctx, t, o) {
+  const { x, y, t0, t1 } = o; const a = vis(t, t0, t1, 1.0, 0.9); if (a <= 0) return;
+  scrim(ctx, x - 760, y - 190, 1520, 360, a * 0.6);
+  reveal(ctx, o.kicker, x, y - 78, t, t0, t1, { size: 30, weight: 500, track: 0.52, trackFrom: 0.3, align: 'center', color: '#f1e3c6', wipe: 1.3, dur: 2.0, fi: 1.0, fo: 0.9 });
+  const k = easeInOut((t - t0 - 0.5) / 1.6) * a, len = 420 * k;
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d9b46a'; ctx.fillRect(x - len / 2, y - 50, len, 1.5); ctx.restore();
+  reveal(ctx, o.title, x, y + 48, t, t0 + 0.45, t1, { size: 94, weight: 600, track: 0.14, trackFrom: 0.12, align: 'center', gold: true, wipe: 1.6, dur: 2.6, fi: 1.1, fo: 0.9, rise: 14 });
+}
+// teacher credit: name in serif, rule, role in tracked caps
+export function credit(ctx, t, o) {
+  const { x, y, t0, t1 } = o; const a = vis(t, t0, t1, 0.9, 0.8); if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; const gy = ctx.createLinearGradient(0, y - 150, 0, H); gy.addColorStop(0, 'rgba(10,7,4,0)'); gy.addColorStop(0.45, 'rgba(10,7,4,0.5)'); gy.addColorStop(1, 'rgba(10,7,4,0.72)');
+  ctx.fillStyle = gy; ctx.fillRect(0, y - 150, W, H - y + 150);
+  const gx = ctx.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(10,7,4,0.35)'); gx.addColorStop(0.45, 'rgba(10,7,4,0.12)'); gx.addColorStop(0.7, 'rgba(10,7,4,0)');
+  ctx.fillStyle = gx; ctx.fillRect(0, y - 150, W, H - y + 150); ctx.restore();
+  const tw = reveal(ctx, o.name, x, y, t, t0, t1, { size: 58, font: SERIF, weight: 400, track: 0.02, trackFrom: 0.08, color: '#f6efe2', wipe: 1.4, dur: 2.0, fi: 0.9, fo: 0.8 });
+  const k = easeInOut((t - t0 - 0.6) / 1.4) * a; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d9b46a'; ctx.fillRect(x, y + 24, Math.min(tw, 560) * k, 1.5); ctx.restore();
+  reveal(ctx, o.role, x, y + 78, t, t0 + 0.9, t1, { size: 29, weight: 600, track: 0.36, trackFrom: 0.2, color: '#f0d49a', wipe: 1.2, dur: 1.8, fi: 0.8, fo: 0.8 });
+}

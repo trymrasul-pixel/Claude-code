@@ -4,8 +4,11 @@ import { W, H, FPS, clamp, smooth, easeInOut, easeIn, easeOut, rng, canvas, radi
 import { makeMotes, drawMotes, drawStreaks, drawSmoke } from './env.js';
 import { createPost } from './post.js';
 import { Plate, setCamera, project } from './layer25d.js';
-import { era, year, caption, finale } from './text.js';
-import { SHOTS, DURATION, mixGrade } from './shots.js';
+import { era, year, caption, finale, presents, title, credit } from './text.js';
+import { SHOTS as FILM_SHOTS, DURATION as FILM_DURATION, mixGrade } from './shots.js';
+const INTRO = new URLSearchParams(location.search).has('intro');
+const { INTRO_SHOTS, INTRO_DURATION } = INTRO ? await import('./intro.js') : {};
+const SHOTS = INTRO ? INTRO_SHOTS : FILM_SHOTS, DURATION = INTRO ? INTRO_DURATION : FILM_DURATION;
 
 window.FPS = FPS; window.DURATION = DURATION;
 const out = document.getElementById('out');
@@ -34,13 +37,13 @@ const P = (u, v, d = 0.5) => project(cam, u, v, d);
 // ---------- overlays (drawn in screen space, anchored through the shot camera) ----------
 function sparks(ctx, t, o) {
   const r = rng(o.seed || 3); const c = hex(o.color); ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const dis = o.dissolve ? smooth(o.dissolve[0], o.dissolve[1], t) : 0;
+  const dis = o.dissolve ? smooth(o.dissolve[0], o.dissolve[1], t) : 0; const win = o.window ? Math.min(smooth(o.window[0], o.window[0] + 0.8, t), 1 - smooth(o.window[1] - 1.2, o.window[1], t)) : 1; if (win <= 0) { ctx.restore(); return; }
   for (let i = 0; i < o.n; i++) {
     const th0 = r() * Math.PI * 2, sp = (0.15 + r() * 0.35) * (r() < 0.5 ? 1 : -1) * 0.6, rad = 0.82 + r() * 0.32, ph = r() * 7, sz = 1.2 + r() * 2.6;
     const th = th0 + t * sp; const grow = 1 + dis * (0.4 + r() * 1.4);
     const u = o.cx + Math.cos(th) * o.rx * rad * grow, v = o.cy + Math.sin(th) * o.ry * rad * grow - dis * r() * 0.25;
     const [x, y] = P(u, v, 0.5);
-    const a = (0.35 + 0.65 * Math.sin(t * (2 + r() * 3) + ph) ** 2) * (1 - dis);
+    const a = (0.35 + 0.65 * Math.sin(t * (2 + r() * 3) + ph) ** 2) * (1 - dis) * win;
     if (a < 0.02) continue; const R = sz * 3.2;
     ctx.fillStyle = radial(ctx, x, y, R, [[0, rgba(c, a)], [0.3, rgba(c, a * 0.4)], [1, rgba(c, 0)]]); ctx.fillRect(x - R, y - R, R * 2, R * 2);
   }
@@ -77,14 +80,18 @@ function overlays(ctx, shot, t) {
 function titles(ctx, shot, t) {
   for (const x of shot.text || []) {
     const o = { ...x, x: x.x * W, y: x.y * H };
-    if (x.type === 'era') era(ctx, t, o); else if (x.type === 'year') year(ctx, t, o); else if (x.type === 'caption') caption(ctx, t, o); else if (x.type === 'finale') finale(ctx, t, o);
+    if (x.type === 'era') era(ctx, t, o); else if (x.type === 'year') year(ctx, t, o); else if (x.type === 'caption') caption(ctx, t, o); else if (x.type === 'finale') finale(ctx, t, o); else if (x.type === 'presents') presents(ctx, t, o); else if (x.type === 'title') title(ctx, t, o); else if (x.type === 'credit') credit(ctx, t, o);
   }
 }
 // draw one shot into a 2D canvas; returns its camera state for rays/portal anchoring
+const keyed = (k, t, d) => { if (!k) return d; if (t <= k[0][0]) return k[0][1]; for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const u = easeInOut((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * u; } return k[k.length - 1][1]; };
 async function drawShot(cv, shot, t) {
+  const ctx = cv.getContext('2d'); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  if (!shot.img) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); overlays(ctx, shot, t); titles(ctx, shot, t); return { sun: null, rays: 0, cam: cam.clone() }; }
   const plate = await plateOf(shot); const c = camAt(shot, t); setCamera(cam, c);
-  plate.update(t, shot.look || {}); renderer.render(plate.scene, cam);
-  const ctx = cv.getContext('2d'); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(glc, 0, 0);
+  plate.update(t, { ...(shot.look || {}), bright: keyed(shot.bright, t, shot.look?.bright ?? 1) }); renderer.render(plate.scene, cam);
+  const bl = keyed(shot.blur, t, 0);
+  if (bl > 0.3) { ctx.filter = `blur(${bl.toFixed(1)}px)`; ctx.drawImage(glc, -bl * 2, -bl * 2, W + bl * 4, H + bl * 4); ctx.filter = 'none'; } else ctx.drawImage(glc, 0, 0);
   overlays(ctx, shot, t); titles(ctx, shot, t);
   const sun = shot.sun ? P(shot.sun[0], shot.sun[1], shot.sun[2]) : null;
   return { sun, rays: shot.rays || 0, raysCol: shot.raysCol, cam: cam.clone() };
