@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ход конём</title>
+<meta name="claude:search" content="Шахматы против компьютера: восемь соперников с разным характером и силой игры, от новичка до машины. Партия на зелёной турнирной доске с часами, подсказками, отменой хода, разбором партии и записью ходов. Похоже на шахматное приложение для игры с ботами.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4d35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ход конём">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* VOICE  тихий шахматный клуб: сосредоточенно, без шума, всё внимание доске
+   IDEA   турнирный набор: зелёная виниловая доска, бланк записи партии и шахматные часы с красным флажком
+   PICTURE сама доска, крупно, с собственными фигурами; в лобби на ней любимый дебют выбранного соперника
+   COLOUR белый бланк / ночью тёмно-зелёный; турнирный зелёный ведёт, красный флажок часов — единственный акцент
+   TYPE   Archivo: узкое начертание 800 для имён и часов, обычное для текста
+   LAYOUT доска слева, справа панель (соперники или запись партии); на телефоне доска, под ней действия и запись */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1310);--ink:light-dark(#121512,#eaeee8);--mut:light-dark(#5b6259,#98a397);
+--line:light-dark(#e2e4de,#243029);--surf:light-dark(#f2f4ef,#141d18);--surf2:light-dark(#e7ebe4,#1b2620);
+--green:light-dark(#22603f,#2f7d52);--band:#1d4d35;--red:light-dark(#d93a24,#ff5c40);--on:#ffffff;
+--clock:light-dark(#121512,#eaeee8);--clockInk:light-dark(#ffffff,#0c1310)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;background:var(--band);color:#fff;padding:10px max(16px,3vw,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px))}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;background:none;border:0;padding:4px 0}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.brand b{font-size:21px;font-weight:800;font-stretch:78%;letter-spacing:-.01em}
+.tb{height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;color:#fff}
+.tb:hover{background:rgba(255,255,255,.1)}
+.tb svg{width:20px;height:20px}
+.stage{display:grid;grid-template-columns:min(calc(100svh - 240px),700px,calc(100vw - 480px)) minmax(320px,400px);gap:clamp(20px,3vw,40px);justify-content:center;align-items:start;padding:clamp(14px,2.4vw,28px) max(16px,3vw,env(safe-area-inset-right,0px)) 40px}
+.play{width:100%;min-width:300px;display:grid;gap:10px}
+.bar{display:flex;align-items:center;gap:12px;min-height:56px}
+.av{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;background:var(--surf2)}
+.av svg{display:block;width:100%;height:100%}
+.who{display:grid;gap:2px;margin-right:auto}
+.who b{font-size:17px;font-weight:800;font-stretch:82%;line-height:1.1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.who b small{font-size:14px;font-weight:600;color:var(--mut);font-stretch:100%}
+.caps{display:flex;align-items:center;min-height:20px;font-size:13px;font-weight:700;color:var(--mut)}
+.caps i{width:19px;height:19px;margin-right:-7px;background-size:100%;display:inline-block}
+.caps i.gap{margin-left:6px}
+.caps em{font-style:normal;margin-left:12px}
+.clock{font-weight:800;font-stretch:85%;font-size:26px;font-variant-numeric:tabular-nums;padding:6px 14px;border-radius:8px;background:var(--surf);color:var(--mut);min-width:96px;text-align:right;white-space:nowrap;transition:background .2s,color .2s}
+.clock.on{background:var(--clock);color:var(--clockInk)}
+.clock.low.on{background:var(--red);color:#fff}
+.clock[hidden]{display:none}
+.think{display:none;gap:4px;align-items:center;font-size:14px;color:var(--mut);font-weight:600}
+.think.on{display:flex}
+.think i{width:6px;height:6px;border-radius:50%;background:var(--green);animation:dot 1s infinite ease-in-out}
+.think i:nth-child(2){animation-delay:.15s}.think i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.bw{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
+.bw>.board{grid-column:2}
+.evalbar{grid-column:1;margin-right:8px;width:14px;border-radius:4px;background:#1b1d1a;position:relative;overflow:hidden;display:none}
+.evalbar.on{display:block}
+.evalbar i{position:absolute;left:0;right:0;bottom:0;background:#f4f2ea;transition:height .5s cubic-bezier(.3,.7,.3,1)}
+.evalbar.flip i{top:0;bottom:auto}
+.evalbar span{position:absolute;left:0;right:0;font-size:9px;font-weight:800;text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);bottom:4px;color:#1b1d1a}
+.board{--l:#ecebdf;--d:#4f7d5c;--hl:rgba(246,214,64,.5);--lc:#4f7d5c;--dc:#ecebdf;position:relative;aspect-ratio:1;width:100%;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 1px 0 rgba(0,0,0,.06),0 22px 44px -26px rgba(10,30,20,.55)}
+.board[data-b=walnut]{--l:#ecd7b4;--d:#a8714a;--lc:#a8714a;--dc:#ecd7b4}
+.board[data-b=slate]{--l:#dfe3e4;--d:#6f7f8b;--lc:#6f7f8b;--dc:#dfe3e4;--hl:rgba(120,200,255,.45)}
+.sqs{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.sqs i{background:var(--l);position:relative}
+.sqs i.d{background:var(--d)}
+.sqs u,.sqs s{position:absolute;font-size:clamp(9px,1.5vw,12px);font-weight:800;text-decoration:none;line-height:1;color:var(--lc);font-style:normal}
+.sqs i.d u,.sqs i.d s{color:var(--dc)}
+.sqs u{left:5%;top:5%}.sqs s{right:6%;bottom:5%}
+.nocoord .sqs u,.nocoord .sqs s{display:none}
+.hl b{position:absolute;width:12.5%;height:12.5%;pointer-events:none}
+.hl .last,.hl .sel{background:var(--hl)}
+.hl .sel{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.hl .chk{background:radial-gradient(circle,rgba(255,52,28,.95) 0,rgba(255,52,28,.55) 38%,rgba(255,52,28,0) 70%)}
+.hl .dot{background:radial-gradient(circle,rgba(12,26,18,.3) 0 17%,transparent 18%)}
+.hl .ring{background:radial-gradient(circle,transparent 0 63%,rgba(12,26,18,.3) 64% 76%,transparent 77%)}
+.hl .over{box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}
+.pcs .pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;background-size:100%;background-repeat:no-repeat;transition:transform .2s cubic-bezier(.25,.8,.3,1);z-index:2;pointer-events:none}
+.pcs .pc.drag{transition:none;z-index:9;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
+.pcs .pc.fade{opacity:0;transition:opacity .2s}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.promo{position:absolute;inset:0;z-index:20;background:rgba(10,16,12,.45);display:none}
+.promo.on{display:block}
+.promo div{position:absolute;width:12.5%;display:grid;background:#fff;border-radius:6px;box-shadow:0 12px 28px rgba(0,0,0,.4);overflow:hidden}
+.promo button{aspect-ratio:1;border:0;background:#fff center/88% no-repeat}
+.promo button:hover{background-color:#f0eadb}
+.panel{display:grid;gap:16px;position:sticky;top:16px}
+.h{font-size:clamp(28px,3vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:80%;margin:0;text-wrap:balance}
+.roster{display:grid;gap:2px;max-height:max(228px,calc(100svh - 600px));overflow-y:auto;padding:2px;margin:0 -2px;scrollbar-width:thin}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:6px 10px;border-radius:10px;border:0;background:transparent;width:100%}
+.row:hover{background:var(--surf)}
+.row.on{background:var(--surf2);box-shadow:inset 3px 0 0 var(--green)}
+.row .av{width:40px;height:40px}
+.row b{display:block;font-weight:700;font-size:16px;line-height:1.2}
+.row small{display:block;color:var(--mut);font-size:13px}
+.row .elo{font-weight:800;font-stretch:80%;font-size:22px;font-variant-numeric:tabular-nums;text-align:right;line-height:1}
+.card{background:var(--surf);border-radius:14px;padding:16px;display:grid;gap:12px}
+.about{margin:0;font-size:15px;color:var(--ink)}
+.quote{margin:0;font-size:15px;font-weight:600;padding:10px 14px;border-radius:12px 12px 12px 4px;background:var(--bg);border:1px solid var(--line);position:relative}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{min-height:44px;border:0;border-radius:7px;background:transparent;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:0 4px}
+.seg button i{width:26px;height:26px;background-size:84%;background-position:center;background-repeat:no-repeat;background-color:#e9e7dc;border-radius:50%;display:inline-block}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{min-height:56px;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:800;font-size:18px;font-stretch:90%;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-shadow:0 10px 22px -14px var(--green)}
+.go:hover{filter:brightness(1.08)}
+.go:active{transform:translateY(1px)}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--green);margin:0}
+.roster{mask-image:linear-gradient(#000 calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+#resume:not([hidden])~.roster{max-height:max(168px,calc(100svh - 690px))}
+.resume{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--green);background:transparent;text-align:left;width:100%}
+.resume b{display:block}
+.resume small{color:var(--mut);font-size:13px}
+.speech{display:flex;gap:10px;align-items:flex-start;min-height:52px}
+.speech .av{width:36px;height:36px}
+.speech p{margin:0;font-size:15px;font-weight:600;padding:9px 13px;border-radius:4px 14px 14px 14px;background:var(--surf);flex:1;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.status{font-weight:800;font-stretch:85%;font-size:20px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.status small{font-weight:600;font-size:14px;color:var(--mut);font-stretch:100%}
+.sheet{border-top:2px solid var(--ink);max-height:min(320px,calc(100svh - 480px));min-height:120px;overflow-y:auto;font-variant-numeric:tabular-nums;scrollbar-width:thin}
+.sheet ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}
+.sheet li{display:contents}
+.sheet li>span{padding:6px 8px;color:var(--mut);font-size:14px;border-bottom:1px solid var(--line);text-align:right}
+.sheet button{border:0;background:transparent;text-align:left;padding:6px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--line);border-radius:0;min-height:34px}
+.sheet button:hover{background:var(--surf)}
+.sheet button.cur{background:var(--ink);color:var(--bg)}
+.sheet .empty{grid-column:1/-1;padding:14px 8px;color:var(--mut);font-size:14px;border:0}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;padding:0 12px;white-space:nowrap}
+.btn:hover{background:var(--surf)}
+.btn:disabled{opacity:.38;cursor:default;background:var(--bg)}
+.btn svg{width:20px;height:20px;flex:none}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:6px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.btn.live{border-color:var(--green);color:var(--green)}
+.opening{font-size:14px;color:var(--mut);font-weight:600;margin:0;min-height:21px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,14,10,.55);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;width:min(420px,100%);display:grid;gap:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:pop .25s ease;max-height:calc(100svh - 32px);overflow-y:auto}
+.dlg h2{margin:0;font-size:32px;line-height:1.05;font-weight:800;font-stretch:80%;letter-spacing:-.02em}
+.dlg p{margin:0}
+.res{display:flex;gap:14px;align-items:center}
+.res .av{width:64px;height:64px}
+.score{font-size:52px;font-weight:800;font-stretch:72%;line-height:1;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.facts div{background:var(--surf);border-radius:10px;padding:10px}
+.facts dt{font-size:13px;color:var(--mut);font-weight:600}
+.facts dd{margin:0;font-weight:800;font-size:22px;font-stretch:85%}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px}
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sw{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px;display:grid;gap:6px;font-weight:700;font-size:14px}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.sw i{aspect-ratio:2;border-radius:6px;display:block}
+.pgn{width:100%;min-height:120px;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surf);color:var(--ink);resize:vertical}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+[hidden]{display:none!important}
+@media (max-width:900px){
+.stage{grid-template-columns:minmax(0,1fr);padding-top:10px}
+.play{width:min(100%,600px,calc(100svh - 170px));margin:0 auto}
+.panel{position:static;width:min(100%,600px);margin:0 auto}
+.roster{max-height:none;min-height:0;mask-image:none;-webkit-mask-image:none}
+.sheet{max-height:180px}
+#gamePanel .acts{order:-2}
+#gamePanel .nav{order:-1}
+#lobby{padding-bottom:84px}
+#play{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom,0px));width:auto;z-index:30;box-shadow:0 14px 30px -10px rgba(8,30,18,.55)}
+}
+@media (max-width:600px){
+.top .tb span{display:none}
+.bar{min-height:48px;gap:10px}
+.av{width:40px;height:40px}
+.clock{font-size:22px;min-width:84px;padding:5px 10px}
+.play{min-width:0;width:100%}
+.dlg{padding:20px}
+body.lobby .play{width:76%;margin:0 auto;gap:6px}
+body.lobby #meBar{display:none}
+body.lobby .stage{gap:18px}
+.score{font-size:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="brand" id="home" aria-label="К выбору соперника"><img src="icons/icon.svg" alt=""><b>Ход конём</b></button>
+  <button class="tb" id="bLobby" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4-.3 4.1 1.1 4.6 3.8"/></svg><span>Соперники</span></button>
+  <button class="tb" id="bSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Настройки</span></button>
+</header>
+
+<main class="stage">
+  <section class="play" aria-label="Доска">
+    <div class="bar" id="oppBar">
+      <div class="av" id="oppAv"></div>
+      <div class="who"><b id="oppName">Соперник</b><div class="caps" id="oppCaps"></div></div>
+      <div class="think" id="think" aria-live="polite"><i></i><i></i><i></i><span>думает</span></div>
+      <div class="clock" id="oppClock" hidden>10:00</div>
+    </div>
+    <div class="bw">
+      <div class="evalbar" id="evalbar" title="Оценка позиции"><i></i><span></span></div>
+      <div class="board" id="board">
+        <div class="sqs" id="sqs"></div>
+        <div class="hl" id="hl"></div>
+        <div class="pcs" id="pcs"></div>
+        <svg class="arrows" id="arrows" viewBox="0 0 8 8"></svg>
+        <div class="promo" id="promo"></div>
+      </div>
+    </div>
+    <div class="bar" id="meBar">
+      <div class="av" id="meAv"></div>
+      <div class="who"><b id="meName">Вы</b><div class="caps" id="meCaps"></div></div>
+      <div class="clock" id="meClock" hidden>10:00</div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div id="lobby" class="panel" style="position:static">
+      <button class="resume" id="resume" hidden></button>
+      <h1 class="h">Выберите соперника</h1>
+      <div class="roster" id="roster" role="listbox" aria-label="Соперники"></div>
+      <div class="card" id="pick">
+        <p class="about" id="about"></p>
+        <div>
+          <p class="lbl">Ваш цвет</p>
+          <div class="seg" id="segColor">
+            <button data-v="w" aria-pressed="true"><i class="ic-w"></i>Белые</button>
+            <button data-v="r" aria-pressed="false"><i class="ic-r"></i>Случайно</button>
+            <button data-v="b" aria-pressed="false"><i class="ic-b"></i>Чёрные</button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl">Контроль времени</p>
+          <div class="seg" id="segTc">
+            <button data-v="none" aria-pressed="true">Без часов</button>
+            <button data-v="3+2" aria-pressed="false">3+2</button>
+            <button data-v="10+0" aria-pressed="false">10 мин</button>
+            <button data-v="15+10" aria-pressed="false">15+10</button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="assist" checked>Подсказки и отмена ходов</label>
+        <button class="go" id="play">Играть</button>
+      </div>
+    </div>
+
+    <div id="gamePanel" class="panel" style="position:static" hidden>
+      <div class="status"><span id="status">Ваш ход</span><small id="moveNo"></small></div>
+      <div class="speech" id="speech"></div>
+      <div class="acts" id="acts"></div>
+      <div class="nav">
+        <button class="btn" id="nFirst" aria-label="К началу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+        <button class="btn" id="nPrev" aria-label="Ход назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-7 6 7 6"/></svg></button>
+        <button class="btn" id="nNext" aria-label="Ход вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l7 6-7 6"/></svg></button>
+        <button class="btn" id="nLast" aria-label="К текущему ходу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
+      </div>
+      <p class="opening" id="opening"></p>
+      <div class="sheet" id="sheet"><ol id="moves"></ol></div>
+    </div>
+  </aside>
+</main>
+
+<div class="ov" id="ovEnd" role="dialog" aria-modal="true" aria-labelledby="endTitle"><div class="dlg" id="endDlg"></div></div>
+<div class="ov" id="ovConfirm" role="dialog" aria-modal="true"><div class="dlg" id="confirmDlg"></div></div>
+<div class="ov" id="ovSettings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="dlg">
+    <h2 id="setTitle">Настройки</h2>
+    <div><p class="lbl">Доска</p><div class="swatches" id="swatches"></div></div>
+    <div>
+      <label class="check"><input type="checkbox" id="sCoords">Координаты на доске</label>
+      <label class="check"><input type="checkbox" id="sDots">Показывать возможные ходы</label>
+      <label class="check"><input type="checkbox" id="sSound">Звук ходов</label>
+      <label class="check"><input type="checkbox" id="sEval">Шкала оценки во время партии</label>
+    </div>
+    <button class="go" id="sClose">Готово</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/core.js"></script>
+<script src="js/pieces.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
