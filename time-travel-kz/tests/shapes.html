@@ -1,0 +1,12 @@
+<!doctype html><html><body style="margin:0;background:#d9c39a"><canvas id=c width=1600 height=700></canvas>
+<script type=module>
+import {horse,camel,person,yurt,banner} from '../src/shapes.js';
+const x=document.getElementById('c').getContext('2d');
+x.fillStyle='#d9c39a';x.fillRect(0,0,1600,700);
+for(let i=0;i<6;i++){ horse(x,120+i*250,220,1.6,i/6,{gait:'gallop',color:'#1b1410',rider:{hat:['turk','helmet','mongol','borik','turban','turk'][i],weapon:i%2?'spear':'bow',cape:i%3==0,banner:i==0?{kind:'wolf',cloth:'#1b1410',gold:'#c9a24a'}:i==2?{kind:'tug',hair:'#eee'}:null}}); }
+for(let i=0;i<4;i++){ horse(x,120+i*250,420,1.5,i/4,{gait:'walk',color:'#1b1410'}); }
+for(let i=0;i<3;i++){ camel(x,1100+i*170,440,1.2,i/3,{color:'#1b1410',load:true}); }
+for(let i=0;i<6;i++){ person(x,100+i*80,640,1.4,i/6,{walk:1,color:'#1b1410',hat:['turban','cap','helmet'][i%3],staff:i==0,spear:i==2,bow:i==4}); }
+yurt(x,800,640,2,{}); yurt(x,1000,640,1.5,{lightDir:1});
+window.DONE=1;
+</script></body></html>
