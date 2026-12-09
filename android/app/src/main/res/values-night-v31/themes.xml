@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0C1310</item>
+        <item name="android:colorPrimary">#1D4D35</item>
+        <item name="android:colorAccent">#FF5C40</item>
+        <item name="android:windowSplashScreenBackground">#1D4D35</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>

@@ -30,7 +30,22 @@
 - Копирование партии в формате PGN.
 - Незавершённая партия сохраняется и продолжается после перезагрузки.
 
-## Запуск
+## Android (APK)
+
+Папка `android/` — нативная оболочка (WebView), которая показывает это же приложение из встроенных файлов. Разрешение на интернет не требуется, игра полностью офлайн.
+
+APK собирается автоматически в GitHub Actions (`.github/workflows/android-apk.yml`) при каждом изменении `chess/` или `android/` и появляется в разделе **Releases** репозитория как `HodKonem-1.0.N.apk`. Его можно скачать на телефон и установить.
+
+Подпись. Без секретов каждый APK подписан новым временным ключом, и обновление поверх старой версии не установится: старую версию нужно удалить. Чтобы обновления ставились поверх, один раз создайте ключ и добавьте секреты репозитория `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`:
+
+```bash
+keytool -genkeypair -keystore hodkonem.jks -alias hodkonem -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 hodkonem.jks   # это значение — KEYSTORE_BASE64
+```
+
+Локальная сборка (нужен Android SDK): `cd android && gradle assembleRelease`.
+
+## Запуск в браузере
 
 Сборка не нужна. Любой статический сервер:
 
@@ -48,5 +63,6 @@ python3 -m http.server 8000
 - `js/worker.js` — фоновый поток движка
 - `js/pieces.js` — собственный набор фигур в SVG
 - `js/app.js` — интерфейс
-- `icons/` — иконка приложения (SVG и PNG)
+- `icons/` — иконка приложения (SVG и PNG), слои адаптивной иконки Android
+- `fonts/` — Roboto Flex с кириллицей (лицензия SIL OFL, `fonts/OFL.txt`)
 - `manifest.webmanifest`, `sw.js` — установка и офлайн-режим

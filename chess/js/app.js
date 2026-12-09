@@ -940,7 +940,16 @@ function boot(data) {
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) {
+/* Системная кнопка «Назад» в Android-приложении: true — обработано на странице */
+window.hkBack = () => {
+  const open = document.querySelector('.ov.on');
+  if (open) { open.classList.remove('on'); return true; }
+  if (promoEl.classList.contains('on')) { promoEl.classList.remove('on'); promoEl.innerHTML = ''; sel = -1; render(); return true; }
+  if (mode === 'game') { showLobby(); return true; }
+  return false;
+};
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic|androidplatform/.test(location.hostname)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* без офлайн-режима */ }
 }
 }

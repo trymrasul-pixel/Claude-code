@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+def env = System.getenv()
+def buildNo = (env.VERSION_CODE ?: '1') as int
+
+android {
+    namespace 'ru.hodkonem.chess'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ru.hodkonem.chess'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNo
+        versionName "1.0.${buildNo}"
+    }
+
+    signingConfigs {
+        release {
+            if (env.KEYSTORE_FILE) {
+                storeFile file(env.KEYSTORE_FILE)
+                storePassword env.KEYSTORE_PASSWORD
+                keyAlias env.KEY_ALIAS
+                keyPassword env.KEY_PASSWORD
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig env.KEYSTORE_FILE ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDirs = ["$buildDir/generated/webassets"]
+    }
+}
+
+/* Веб-приложение из папки chess/ кладётся в assets/www при каждой сборке */
+tasks.register('copyWeb', Copy) {
+    from(rootProject.file('../chess')) {
+        include 'index.html', 'manifest.webmanifest', 'js/**', 'icons/*.svg', 'icons/icon-192.png', 'fonts/**'
+    }
+    into "$buildDir/generated/webassets/www"
+}
+preBuild.dependsOn 'copyWeb'
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
