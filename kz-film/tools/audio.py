@@ -214,13 +214,30 @@ def reverb(x, secs=2.4, damp=3000):
     return fftconvolve(x, ir)[: len(x)] / np.sqrt(np.sum(ir ** 2)) * 0.25
 L += reverb(L); R += reverb(R, 2.6)
 FL += reverb(FL, 1.6) * 0.6; FR += reverb(FR, 1.7) * 0.6
-voice = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'assets/voice.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(np.float64)
-voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
-# words removed at the author's request, silenced in place so the picture stays in sync (narration seconds)
-MUTE = [(2.955, 4.000)]   # «оқушылар» in «Сәлеметсіңдер ме, оқушылар!»
-for a, b in MUTE:
-    i, j, f = int(a * SR), int(b * SR), int(0.012 * SR)
-    voice[i - f:i] *= np.linspace(1, 0, f); voice[i:j] = 0; voice[j:j + f] *= np.linspace(0, 1, f)
+def load(p):
+    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(np.float64)
+import os, json
+ALT = os.environ.get('VOICE')            # e.g. VOICE=marusya -> assets/voice_marusya.mp3 + data/marusya_sentences.json (tools/align_voice.py)
+if ALT:
+    # re-voiced narration: each sentence keeps its own words and pace and is placed at the original sentence's start,
+    # so the picture cues still land; cuts fall in the pauses between sentences (midpoints), never inside speech
+    src = load(f'assets/voice_{ALT}.mp3'); S_ = json.load(open(f'data/{ALT}_sentences.json'))
+    cuts = [0.0] + [(S_[k]['end'] + S_[k + 1]['start']) / 2 for k in range(len(S_) - 1)] + [len(src) / SR]
+    voice = np.zeros(N)
+    for k, sn in enumerate(S_):
+        a, b = cuts[k], cuts[k + 1]
+        # the first block (greeting) is kept whole and ends where sentence 2 begins, as recorded
+        at = (S_[1]['old_start'] - (S_[1]['start'] - a)) if k == 0 else sn['old_start'] - (sn['start'] - a)
+        seg = src[int(a * SR):int(b * SR)].copy(); f = int(0.01 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        i = int(round(at * SR)); j = max(0, -i); i = max(0, i); n = min(len(seg) - j, N - i); voice[i:i + n] += seg[j:j + n]
+        print('%2d  new %6.2f-%6.2f  ->  %6.2f-%6.2f   (%s)' % (sn['i'], sn['start'], sn['end'], at + sn['start'] - a if k else at + S_[0]['start'] - a, at + sn['end'] - a, sn['text'][:30]))
+else:
+    voice = load('assets/voice.mp3'); voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
+    # words removed at the author's request, silenced in place so the picture stays in sync (narration seconds)
+    MUTE = [(2.955, 4.000)]   # «оқушылар» in «Сәлеметсіңдер ме, оқушылар!»
+    for a, b in MUTE:
+        i, j, f = int(a * SR), int(b * SR), int(0.012 * SR)
+        voice[i - f:i] *= np.linspace(1, 0, f); voice[i:j] = 0; voice[j:j + f] *= np.linspace(0, 1, f)
 venv = lp(np.abs(voice), 6); venv = venv / (venv.max() + 1e-9)
 duck = 1 - 0.6 * np.clip(venv * 4, 0, 1)                                    # ~-8 dB under speech
 music_g = 0.5 / (max(np.abs(L).max(), np.abs(R).max()) + 1e-9)
@@ -230,10 +247,10 @@ bedL = (L * music_g * 0.6 + FL * fx_g * 0.5) * duck; bedR = (R * music_g * 0.6 +
 # keep the sum below full scale by lowering only the bed where needed (the voice is never scaled)
 room = np.clip(0.98 - np.abs(voice), 0.05, None)
 lim = np.minimum(1, room / (np.maximum(np.abs(bedL), np.abs(bedR)) + 1e-9)); lim = np.minimum(lim, 1)
-outL = (voice + bedL * lim) * fade; outR = (voice + bedR * lim) * fade
+outL = voice + bedL * lim * fade; outR = voice + bedR * lim * fade
 st = np.stack([outL, outR], 1)
 import wave
-with wave.open('out/soundtrack.wav', 'wb') as w:
+with wave.open(f"out/soundtrack{'_' + ALT if ALT else ''}.wav", 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(st, -1, 1) * 32767).astype('<i2').tobytes())
 vr = np.sqrt(np.mean(voice[voice != 0] ** 2)); br = np.sqrt(np.mean((bedL * lim) ** 2))
 print('ok', st.shape, 'peak', np.abs(st).max().round(3), 'voice rms dB', (20 * np.log10(vr)).round(1), 'bed rms dB', (20 * np.log10(br)).round(1))
