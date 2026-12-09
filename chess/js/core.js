@@ -139,6 +139,39 @@
     return false;
   };
 
+  /* Самая дешёвая фигура стороны by, бьющая поле sq: 0 — никто */
+  var ATT_VAL = [0, 1, 3, 3, 5, 9, 100];
+  P.minAttacker = function (sq, by) {
+    var b = this.b, best = 0, s, p, i, d;
+    function take(t) { if (!best || ATT_VAL[t] < ATT_VAL[best]) best = t; }
+    if (by === WHITE) {
+      s = sq + 15; if (!(s & 0x88) && b[s] === PAWN) return PAWN;
+      s = sq + 17; if (!(s & 0x88) && b[s] === PAWN) return PAWN;
+    } else {
+      s = sq - 15; if (!(s & 0x88) && b[s] === (PAWN | BLACK)) return PAWN;
+      s = sq - 17; if (!(s & 0x88) && b[s] === (PAWN | BLACK)) return PAWN;
+    }
+    for (i = 0; i < 8; i++) {
+      s = sq + N_OFF[i]; if (!(s & 0x88) && b[s] === (KNIGHT | by)) take(KNIGHT);
+      s = sq + K_OFF[i]; if (!(s & 0x88) && b[s] === (KING | by)) take(KING);
+    }
+    for (i = 0; i < 8; i++) {
+      d = K_OFF[i]; s = sq + d;
+      var diag = (d === -17 || d === -15 || d === 15 || d === 17);
+      while (!(s & 0x88)) {
+        p = b[s];
+        if (p) {
+          if ((p & 8) === by) {
+            var t = p & 7;
+            if (t === QUEEN || (diag && t === BISHOP) || (!diag && t === ROOK)) take(t);
+          }
+          break;
+        }
+        s += d;
+      }
+    }
+    return best;
+  };
   P.inCheck = function () { return this.attacked(this.kings[this.turn >> 3], this.turn ^ 8); };
 
   P.gen = function (out, capsOnly) {
@@ -588,6 +621,7 @@
     var best = -INF, bestMove = 0, legal = 0, oldAlpha = alpha;
     for (var i = 0; i < moves.length; i++) {
       var m = pickNext(moves, scores, i);
+      if (ply === 0 && m === this.exclude) continue;
       pos.make(m);
       if (pos.attacked(pos.kings[us >> 3], pos.turn)) { pos.unmake(); continue; }
       legal++;
@@ -658,11 +692,13 @@
     opt = opt || {};
     this.style = opt.style || null;
     this.contempt = opt.contempt || 0;
+    this.exclude = opt.exclude || 0;
     this.nodes = 0; this.stopped = false;
     this.deadline = Date.now() + (opt.ms || 1000);
     this.maxNodes = opt.nodes || 5e8;
     this.history.fill(0); this.killers.fill(0);
     var maxDepth = opt.depth || 64, legal = pos.legalMoves();
+    if (this.exclude) legal = legal.filter(function (x) { return x !== opt.exclude; });
     if (!legal.length) return { move: 0, score: pos.inCheck() ? -MATE : 0, depth: 0, pv: [] };
     var best = legal[0], bestScore = 0, done = 0;
     for (var d = 1; d <= maxDepth; d++) {
@@ -674,12 +710,13 @@
       if (Math.abs(sc) > MATE - 100 && d >= 4) break;
       if (Date.now() > this.deadline - (opt.ms || 1000) * 0.45 && d >= 3) break;
     }
+    this.exclude = 0;
     return { move: best, score: bestScore, depth: done, pv: this.pv(pos, best, 8), nodes: this.nodes };
   };
 
   /* Оценка всех ходов корня (для «живых» слабых соперников) */
   E.rootScores = function (pos, depth, opt) {
-    this.style = opt.style || null; this.contempt = 0;
+    this.style = opt.style || null; this.contempt = 0; this.exclude = 0;
     this.nodes = 0; this.stopped = false; this.deadline = Date.now() + (opt.ms || 4000); this.maxNodes = 5e8;
     var legal = pos.legalMoves(), out = [];
     for (var i = 0; i < legal.length; i++) {
@@ -767,7 +804,33 @@
     return { move: res.move, score: res.score, depth: res.depth, pv: res.pv };
   }
 
+  /* ---------- Разбор партии ---------- */
+  /* Для каждой позиции P_0..P_N: оценка для стороны на ходу, лучший ход,
+     оценка второго хода (если сыгран лучший), число легальных ходов. */
+  function reviewGame(engine, moves, opt, progress) {
+    opt = opt || {};
+    var pos = new Position(), N = moves.length, out = { score: [], best: [], second: [], legal: [] };
+    for (var i = 0; i <= N; i++) {
+      var legal = pos.legalMoves(), sc, best = null, second = null;
+      if (!legal.length) sc = pos.inCheck() ? -MATE : 0;
+      else if (pos.insufficient() || pos.half >= 100 || pos.repCount() >= 2) { sc = 0; best = toUci(legal[0]); }
+      else {
+        var r = engine.think(pos, { ms: opt.ms || 260, depth: opt.depth || 14 });
+        sc = r.score; best = toUci(r.move);
+        if (i < N && moves[i] === best && legal.length > 1) {
+          var r2 = engine.think(pos, { ms: (opt.ms || 260) * 0.6, depth: opt.depth || 14, exclude: r.move });
+          second = r2.score;
+        }
+      }
+      out.score.push(sc); out.best.push(best); out.second.push(second); out.legal.push(legal.length);
+      if (progress) progress(i + 1, N + 1);
+      if (i < N) { var m = pos.findUci(moves[i]); if (!m) break; pos.make(m); }
+    }
+    return out;
+  }
+
   var api = {
+    reviewGame: reviewGame, BOOK: BOOK.map(function (l) { return l.join(' '); }), ATT_VAL: ATT_VAL,
     Position: Position, Engine: Engine, evaluate: evaluate, botMove: botMove, bookMove: bookMove,
     toUci: toUci, sqName: sqName, parseSq: parseSq, mFrom: mFrom, mTo: mTo, mPromo: mPromo, mFlags: mFlags,
     START: START, MATE: MATE, WHITE: WHITE, BLACK: BLACK, F_CAP: F_CAP, F_EP: F_EP, F_CASTLE: F_CASTLE, F_PROMO: F_PROMO,

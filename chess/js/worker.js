@@ -24,6 +24,10 @@ self.onmessage = function (e) {
       out.uci = a.move ? HK.toUci(a.move) : null;
       out.score = a.score; out.depth = a.depth; out.pv = a.pv;
       out.white = pos.turn === HK.WHITE;
+    } else if (d.type === 'review') {
+      out.data = HK.reviewGame(engine, d.moves || [], { ms: d.ms, depth: d.depth }, function (done, total) {
+        self.postMessage({ id: d.id, type: 'progress', done: done, total: total });
+      });
     } else if (d.type === 'new') {
       engine.clear();
     }

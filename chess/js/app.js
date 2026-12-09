@@ -168,6 +168,7 @@ function makeClient() {
   const local = () => { local.eng = local.eng || new HK.Engine(); return local.eng; };
   function runLocal(msg) {
     const p = new HK.Position();
+    if (msg.type === 'review') return { data: HK.reviewGame(local(), msg.moves, { ms: Math.min(msg.ms || 150, 150) }) };
     for (const u of msg.moves) { const m = p.findUci(u); if (!m) break; p.make(m); }
     if (msg.type === 'new') return {};
     if (msg.type === 'bot') {
@@ -181,23 +182,225 @@ function makeClient() {
     w = null;
     for (const [id, it] of wait) { wait.delete(id); setTimeout(() => it.res(runLocal(it.msg)), 20); }
   }
-  try {
-    w = new Worker('js/worker.js');
-    w.onmessage = e => { const it = wait.get(e.data.id); if (it) { wait.delete(e.data.id); it.res(e.data); } };
-    w.onerror = fallback;
-  } catch (e) { w = null; }
+  function attach() {
+    try {
+      w = new Worker('js/worker.js');
+      w.onmessage = e => {
+        const it = wait.get(e.data.id);
+        if (!it) return;
+        if (e.data.type === 'progress') { if (it.prog) it.prog(e.data.done, e.data.total); return; }
+        wait.delete(e.data.id); it.res(e.data);
+      };
+      w.onerror = fallback;
+    } catch (e) { w = null; }
+  }
+  attach();
   return {
-    ask(msg) {
+    ask(msg, prog) {
       return new Promise(res => {
         if (!w) { setTimeout(() => res(runLocal(msg)), 30); return; }
-        const id = ++seq; wait.set(id, { msg, res });
+        const id = ++seq; wait.set(id, { msg, res, prog });
         w.postMessage(Object.assign({ id }, msg));
       });
     },
-    reset() { if (w) { w.terminate(); wait.clear(); } try { w = new Worker('js/worker.js'); w.onmessage = e => { const it = wait.get(e.data.id); if (it) { wait.delete(e.data.id); it.res(e.data); } }; w.onerror = fallback; } catch (e) { w = null; } }
+    reset() { if (w) { w.terminate(); wait.clear(); } attach(); }
   };
 }
 const botEng = makeClient(), anaEng = makeClient();
+let revEng = null, reviewing = false, reviewProg = 0;
+
+/* ---------- Оценка ходов ---------- */
+const CLS = {
+  brilliant: { n: 'Бриллиантовый', c: '#16a69f', g: '!!' },
+  great: { n: 'Отличный', c: '#3c7fc4', g: '!' },
+  best: { n: 'Лучший', c: '#5ea43a', g: 'star' },
+  excellent: { n: 'Превосходный', c: '#79ad3f', g: 'thumb' },
+  good: { n: 'Хороший', c: '#87a07c', g: 'check' },
+  book: { n: 'Теоретический', c: '#a8835a', g: 'book' },
+  forced: { n: 'Вынужденный', c: '#8b9198', g: 'arrow' },
+  inaccuracy: { n: 'Неточность', c: '#e2ac1b', g: '?!' },
+  mistake: { n: 'Ошибка', c: '#ec8a24', g: '?' },
+  miss: { n: 'Упущенная возможность', c: '#e0566a', g: 'x' },
+  blunder: { n: 'Зевок', c: '#cf3a2e', g: '??' }
+};
+const CLS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'forced', 'inaccuracy', 'mistake', 'miss', 'blunder'];
+const GLYPH = {
+  star: '<path d="M12 4.8l2.1 4.5 4.9.6-3.6 3.3 1 4.9L12 15.7l-4.4 2.4 1-4.9L5 9.9l4.9-.6z" fill="#fff"/>',
+  thumb: '<path d="M6.6 11h2.6v7H6.6zM10.4 18h5.3c.8 0 1.5-.6 1.7-1.3l1.1-4.3c.2-.9-.5-1.8-1.4-1.8h-3.3l.5-2.5c.2-.8-.4-1.6-1.2-1.7l-.4-.1-2.3 3.9z" fill="#fff"/>',
+  check: '<path d="M7.4 12.4l3.1 3.1 6.1-6.5" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  book: '<path d="M5.8 7.4c2.1-.7 4.2-.4 5.6.9v9.2c-1.4-1.1-3.5-1.3-5.6-.7zM18.2 7.4c-2.1-.7-4.2-.4-5.6.9v9.2c1.4-1.1 3.5-1.3 5.6-.7z" fill="#fff"/>',
+  arrow: '<path d="M6.8 12h9M12.6 8.4l3.6 3.6-3.6 3.6" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  x: '<path d="M8.4 8.4l7.2 7.2M15.6 8.4l-7.2 7.2" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/>'
+};
+function badge(k, cls) {
+  const c = CLS[k];
+  const g = GLYPH[c.g] || `<text x="12" y="16.4" text-anchor="middle" font-size="${c.g.length > 1 ? 11.5 : 14}" font-weight="900" font-family="'HK Flex',Arial,sans-serif" letter-spacing="-.6" fill="#fff">${c.g}</text>`;
+  return `<svg class="${cls || 'bd'}" viewBox="0 0 24 24" role="img" aria-label="${c.n}"><circle cx="12" cy="12" r="11" fill="${c.c}"/>${g}</svg>`;
+}
+const winPct = cp => cp >= HK.MATE - 200 ? 100 : cp <= -(HK.MATE - 200) ? 0 : 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+const whiteEval = (rv, j) => (j % 2 === 0 ? rv.score[j] : -rv.score[j]);
+
+/* Сколько материала сторона side может сразу потерять (самая уязвимая фигура) */
+function hanging(p, side) {
+  const V = HK.ATT_VAL;
+  let worst = 0;
+  for (let sq = 0; sq < 128; sq++) {
+    if (sq & 0x88) { sq += 7; continue; }
+    const pc = p.b[sq], t = pc & 7;
+    if (!pc || (pc & 8) !== side || t === 1 || t === 6) continue;
+    const a = p.minAttacker(sq, side ^ 8);
+    if (!a) continue;
+    const d = p.minAttacker(sq, side);
+    const loss = d ? (a === 6 ? 0 : V[t] - V[a]) : V[t];
+    if (loss > worst) worst = loss;
+  }
+  return worst;
+}
+/* Жертва: после хода под боем оказывается заметно больше материала, чем было */
+function isSacrifice(p, m) {
+  const to = HK.mTo(m), us = p.turn, V = HK.ATT_VAL;
+  const capV = HK.mFlags(m) & HK.F_EP ? 1 : (p.b[to] ? V[p.b[to] & 7] : 0);
+  const before = hanging(p, us);
+  p.make(m);
+  const after = p.legalMoves().length ? hanging(p, us) : 0;
+  p.unmake();
+  return after - capV - before >= 2;
+}
+
+function classify(rv, moves) {
+  const N = moves.length, out = [], p = new HK.Position(), book = new Set();
+  for (const l of HK.BOOK.concat(OPENINGS.map(o => o[0].join(' ')))) {
+    const a = l.split(' ');
+    for (let k = 1; k <= a.length; k++) book.add(a.slice(0, k).join(' '));
+  }
+  let inBook = true, prevCapTo = -1;
+  for (let i = 0; i < N; i++) {
+    const u = moves[i], m = p.findUci(u);
+    if (!m) break;
+    const wb = winPct(rv.score[i]), wa = winPct(-rv.score[i + 1]), loss = Math.max(0, wb - wa);
+    const isBest = rv.best[i] === u || loss < 0.3;
+    inBook = inBook && book.has(moves.slice(0, i + 1).join(' '));
+    let k;
+    if (inBook) k = 'book';
+    else if (rv.legal[i] === 1) k = 'forced';
+    else if (isBest) k = 'best';
+    else if (loss < 2) k = 'excellent';
+    else if (loss < 5) k = 'good';
+    else if (loss < 10) k = 'inaccuracy';
+    else if (loss < 20) k = 'mistake';
+    else k = 'blunder';
+    const to = HK.mTo(m), capture = !!(HK.mFlags(m) & HK.F_CAP);
+    const recapture = capture && to === prevCapTo;
+    if (k === 'best' && rv.second[i] != null && !recapture && wb > 5 && wb < 97 && wb - winPct(rv.second[i]) >= 18) k = 'great';
+    if ((k === 'best' || k === 'great' || k === 'excellent') && wa >= 50 && wb < 97 && isSacrifice(p, m)) k = 'brilliant';
+    if ((k === 'inaccuracy' || k === 'mistake' || k === 'blunder') && i > 0 && ['mistake', 'blunder', 'miss'].includes(out[i - 1].k) && wb >= 60 && wa >= 35) k = 'miss';
+    const acc = k === 'book' || k === 'forced' ? null : Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+    let bestSan = '';
+    if (rv.best[i] && rv.best[i] !== u) { const bm = p.findUci(rv.best[i]); if (bm) bestSan = p.san(bm); }
+    out.push({ k, loss, acc, bestSan, best: rv.best[i] });
+    prevCapTo = capture ? to : -1;
+    p.make(m);
+  }
+  const side = w => {
+    const list = out.filter((x, i) => (i % 2 === 0) === w), a = list.filter(x => x.acc != null);
+    const cnt = {};
+    for (const x of list) cnt[x.k] = (cnt[x.k] || 0) + 1;
+    return { acc: a.length ? a.reduce((t, x) => t + x.acc, 0) / a.length : 100, cnt };
+  };
+  return { cls: out, white: side(true), black: side(false), score: rv.score };
+}
+
+function startReview() {
+  if (!game || !game.result || reviewing) return;
+  if (game.review) { goTo(0); return; }
+  if (!game.moves.length) { toast('В партии нет ходов для разбора'); return; }
+  reviewing = true; reviewProg = 0;
+  const g = game, ms = Math.round(Math.max(110, Math.min(280, 22000 / (g.moves.length + 1))));
+  revEng = revEng || makeClient();
+  render();
+  revEng.ask({ type: 'review', moves: g.moves.slice(), ms }, (d, t) => { reviewProg = d / t; drawReview(); }).then(r => {
+    reviewing = false;
+    if (game !== g) return;
+    if (!r || !r.data) { toast('Не удалось разобрать партию'); render(); return; }
+    g.review = classify(r.data, g.moves);
+    save();
+    view = null; goTo(0);
+  });
+}
+
+function fmtEval(cp) {
+  if (Math.abs(cp) >= HK.MATE - 1) return 'мат';
+  if (Math.abs(cp) > HK.MATE - 200) return (cp > 0 ? '' : '−') + 'мат в ' + Math.ceil((HK.MATE - Math.abs(cp)) / 2);
+  return (cp > 0 ? '+' : cp < 0 ? '−' : '') + (Math.abs(cp) / 100).toFixed(1);
+}
+const DESC = {
+  brilliant: 'Жертва, которая работает: брать фигуру сопернику невыгодно.',
+  great: 'Единственный ход, который держит позицию.',
+  best: 'Лучший ход по мнению движка.',
+  excellent: 'Почти так же силён, как лучший ход.',
+  forced: 'Единственный возможный ход.'
+};
+function moveComment(n) {
+  const rv = game.review;
+  if (!rv) return '';
+  if (n === 0) return `<div class="cmt"><p><b>Разбор готов</b><small>Листайте ходы стрелками или нажимайте на ход в записи и на график.</small></p></div>`;
+  const c = rv.cls[n - 1];
+  if (!c) return '';
+  const san = game.sans[n - 1], num = Math.ceil(n / 2) + (n % 2 ? '. ' : '… ');
+  const bot = botById(game.bot), mine = ((n - 1) % 2 === 0) === userWhite();
+  let d = DESC[c.k] || '';
+  if (c.k === 'book') d = 'Ход из дебютной теории' + (openingName(game.moves.slice(0, n)) ? ': ' + openingName(game.moves.slice(0, n)) : '') + '.';
+  else if (c.k === 'good') d = 'Неплохо, но сильнее было ' + c.bestSan + '.';
+  else if (c.k === 'miss') d = 'Соперник ошибся, но шанс упущен. Сильнее было ' + c.bestSan + '.';
+  else if (c.bestSan && ['inaccuracy', 'mistake', 'blunder'].includes(c.k)) d = 'Лучше было ' + c.bestSan + '.';
+  return `<div class="cmt">${badge(c.k)}<p><b>${esc(mine ? 'Вы' : bot.name)}: ${esc(num + san)} — ${CLS[c.k].n.toLowerCase()}</b><small>${esc(d)} Оценка: ${fmtEval(whiteEval(rv, n))}</small></p></div>`;
+}
+
+function drawReview() {
+  const box = $('review'), tbl = $('reviewTable');
+  if (mode !== 'game' || !game || !game.result || (!reviewing && !game.review)) { box.hidden = true; tbl.innerHTML = ''; $('speech').hidden = false; return; }
+  box.hidden = false;
+  if (reviewing) {
+    const pct = Math.round(reviewProg * 100);
+    box.innerHTML = `<div class="cmt"><p style="flex:1"><b>Движок разбирает партию… ${pct}%</b><small>Оцениваем каждый ход: от бриллиантовых до зевков.</small><span class="prog"><i style="width:${pct}%"></i></span></p></div>`;
+    tbl.innerHTML = '';
+    return;
+  }
+  $('speech').hidden = true;
+  const rv = game.review, bot = botById(game.bot), uw = userWhite();
+  const me = uw ? rv.white : rv.black, op = uw ? rv.black : rv.white, n = view == null ? game.moves.length : view;
+  box.innerHTML = `<div class="acc"><div><span class="av">${ME_AV}</span><span><small>Точность · вы</small><b>${me.acc.toFixed(1)}</b></span></div>
+    <div><span class="av">${avatar(bot.av)}</span><span><small>Точность · ${esc(bot.name.split(' ')[0])}</small><b>${op.acc.toFixed(1)}</b></span></div></div>
+    <div class="graph" id="graph" title="График оценки: нажмите, чтобы перейти к ходу"><svg id="graphSvg"></svg></div>${moveComment(n)}`;
+  drawGraph();
+  tbl.innerHTML = `<table class="ctab"><thead><tr><th>Оценка ходов</th><th>Вы</th><th>${esc(bot.name.split(' ')[0])}</th></tr></thead><tbody>` +
+    CLS_ORDER.map(k => { const a = me.cnt[k] || 0, b = op.cnt[k] || 0; return `<tr class="${a || b ? '' : 'zero'}"><td>${badge(k)}${CLS[k].n}</td><td>${a}</td><td>${b}</td></tr>`; }).join('') + '</tbody></table>';
+}
+
+function drawGraph() {
+  const g = $('graph'), svg = $('graphSvg');
+  if (!g || !svg || !game || !game.review) return;
+  const rv = game.review, N = rv.score.length - 1, W = g.clientWidth, H = g.clientHeight;
+  if (!W || !N) return;
+  const X = j => j / N * W, Y = j => H * (1 - winPct(whiteEval(rv, j)) / 100);
+  let line = '';
+  for (let j = 0; j <= N; j++) line += (j ? 'L' : 'M') + X(j).toFixed(1) + ' ' + Y(j).toFixed(1);
+  const n = view == null ? N : view;
+  const dots = rv.cls.map((c, i) => ['brilliant', 'great', 'mistake', 'miss', 'blunder'].includes(c.k)
+    ? `<circle cx="${X(i + 1).toFixed(1)}" cy="${Y(i + 1).toFixed(1)}" r="4" fill="${CLS[c.k].c}" stroke="#262a26" stroke-width="1.5"/>` : '').join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<path d="${line}L${W} ${H}L0 ${H}Z" fill="#f2f0e8"/><path d="M0 ${H / 2}H${W}" stroke="#8a8f88" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>
+    <path d="M${X(n)} 0V${H}" stroke="#3c9b62" stroke-width="2.5"/>${dots}`;
+}
+
+function drawMarks() {
+  const el = $('marks');
+  if (!el) return;
+  const n = view == null ? (game ? game.moves.length : 0) : view;
+  if (mode !== 'game' || !game || !game.review || n === 0 || !game.review.cls[n - 1]) { el.innerHTML = ''; return; }
+  const u = game.moves[n - 1], [x, y] = xy(HK.parseSq(u.slice(2, 4)));
+  el.innerHTML = `<i style="left:${(x + .84) * 12.5}%;top:${(y + .16) * 12.5}%">${badge(game.review.cls[n - 1].k)}</i>`;
+}
 
 /* ---------- Звук: синтез деревянного стука ---------- */
 let actx = null;
@@ -421,8 +624,9 @@ function drawSheet() {
   const cur = view == null ? game.sans.length : view;
   let h = '';
   for (let i = 0; i < game.sans.length; i += 2) {
-    h += `<li><span>${i / 2 + 1}.</span><button data-i="${i + 1}" class="${cur === i + 1 ? 'cur' : ''}">${esc(game.sans[i])}</button>` +
-      (game.sans[i + 1] ? `<button data-i="${i + 2}" class="${cur === i + 2 ? 'cur' : ''}">${esc(game.sans[i + 1])}</button>` : '<span></span>') + '</li>';
+    const bd = j => (game.review && game.review.cls[j] ? badge(game.review.cls[j].k) : '');
+    h += `<li><span>${i / 2 + 1}.</span><button data-i="${i + 1}" class="${cur === i + 1 ? 'cur' : ''}">${esc(game.sans[i])}${bd(i)}</button>` +
+      (game.sans[i + 1] ? `<button data-i="${i + 2}" class="${cur === i + 2 ? 'cur' : ''}">${esc(game.sans[i + 1])}${bd(i + 1)}</button>` : '<span></span>') + '</li>';
   }
   ol.innerHTML = h;
   const c = ol.querySelector('.cur'), sh = $('sheet');
@@ -451,6 +655,7 @@ function drawActs() {
       <button class="btn danger" id="aResign" ${game.moves.length >= 1 ? '' : 'disabled'}>${ICONS.flag}Сдаться</button>`;
   } else {
     h = `<button class="btn primary" id="aAgain">${ICONS.again}Реванш</button>
+      ${game.review ? '' : `<button class="btn live" id="aReview" ${reviewing ? 'disabled' : ''}>${ICONS.hint}${reviewing ? 'Идёт разбор…' : 'Разбор партии'}</button>`}
       <button class="btn" id="aLobby">${ICONS.people}Другой соперник</button>
       <button class="btn" id="aFlip">${ICONS.flip}Перевернуть</button>
       <button class="btn" id="aPgn">${ICONS.copy}Скопировать PGN</button>`;
@@ -482,7 +687,8 @@ function render(anim) {
   drawPieces(p, anim);
   drawHighlights(p);
   drawBars(p);
-  if (mode === 'game' && game) { drawSheet(); drawActs(); drawStatus(); }
+  if (mode === 'game' && game) { drawSheet(); drawActs(); drawStatus(); drawReview(); }
+  drawMarks();
   drawEval();
 }
 
@@ -554,6 +760,7 @@ function newGame(botId, color, tcKey, assist) {
   game = { id: Date.now(), bot: botId, color: c, tcKey, tc, assist, moves: [], sans: [], result: null,
     clock: tc ? { w: tc.base, b: tc.base } : null, takebacks: 0, hints: 0, botScore: null, date: new Date().toLocaleDateString('ru-RU'), chat: '' };
   pos = new HK.Position(); view = null; sel = -1; hint = null; flipped = false; legalCache = null; lastEval = null;
+  if (reviewing && revEng) { revEng.reset(); reviewing = false; }
   botEng.ask({ type: 'new', moves: [] });
   showGame();
   say('hello');
@@ -616,6 +823,16 @@ function botTurn() {
 
 function analyse() {
   if (!game || !(settings.evalbar || game.result)) return;
+  if (game.review && game.result) {
+    const n = view == null ? game.moves.length : view, rv = game.review, c = rv.cls[n - 1];
+    lastEval = { white: whiteEval(rv, n) };
+    hint = null;
+    if (c && c.best && !['best', 'great', 'brilliant', 'book', 'forced'].includes(c.k)) {
+      hint = { from: HK.parseSq(c.best.slice(0, 2)), to: HK.parseSq(c.best.slice(2, 4)), color: '#4f9a34', review: true };
+    }
+    drawArrows(); drawEval();
+    return;
+  }
   const n = view == null ? game.moves.length : view, my = game.id + ':' + n;
   if (analyse.busy) anaEng.reset();   // прерываем устаревший расчёт
   analyse.key = my; analyse.busy = true;
@@ -859,6 +1076,14 @@ $('nFirst').onclick = () => goTo(0);
 $('nPrev').onclick = () => goTo((view == null ? game.moves.length : view) - 1);
 $('nNext').onclick = () => goTo((view == null ? game.moves.length : view) + 1);
 $('nLast').onclick = () => goTo(game.moves.length);
+$('review').addEventListener('click', e => {
+  const g = e.target.closest('#graph');
+  if (!g || !game || !game.review) return;
+  const r = g.getBoundingClientRect(), N = game.review.score.length - 1;
+  goTo(Math.round((e.clientX - r.left) / r.width * N));
+});
+const graphRO = new ResizeObserver(() => drawGraph());
+graphRO.observe($('review'));
 $('moves').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) goTo(+b.dataset.i); });
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,textarea') || mode !== 'game' || !game) return;
@@ -885,11 +1110,12 @@ $('acts').addEventListener('click', e => {
   else if (id === 'aAgain') rematch();
   else if (id === 'aLobby') showLobby();
   else if (id === 'aPgn') copyPgn();
+  else if (id === 'aReview') startReview();
 });
 function rematch() { $('ovEnd').classList.remove('on'); newGame(game.bot, game.color === 'w' ? 'b' : 'w', game.tcKey, game.assist); }
 $('ovEnd').addEventListener('click', e => {
   const id = e.target.id;
-  if (e.target === $('ovEnd') || id === 'eReview') { $('ovEnd').classList.remove('on'); if (id === 'eReview') goTo(0); }
+  if (e.target === $('ovEnd') || id === 'eReview') { $('ovEnd').classList.remove('on'); if (id === 'eReview') startReview(); }
   else if (id === 'eAgain') rematch();
   else if (id === 'eLobby') { $('ovEnd').classList.remove('on'); showLobby(); }
 });
