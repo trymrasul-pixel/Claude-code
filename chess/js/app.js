@@ -146,13 +146,14 @@ function openingName(moves) {
 
 /* ---------- Состояние ---------- */
 const TCS = { none: null, '3+2': { base: 180000, inc: 2000 }, '10+0': { base: 600000, inc: 0 }, '15+10': { base: 900000, inc: 10000 } };
-let settings = Object.assign({ board: 'tournament', coords: true, dots: true, sound: true, evalbar: false }, store.get('hk.settings', {}));
+let settings = Object.assign({ board: 'tournament', pieces: 'hk', coords: true, dots: true, sound: true, evalbar: false, premove: true }, store.get('hk.settings', {}));
 let stats = store.get('hk.stats', {});
 let ui = Object.assign({ bot: 'anya', color: 'w', tc: 'none', assist: true }, store.get('hk.ui', {}));
 let game = null;        // текущая партия
 let mode = 'lobby';     // lobby | game
 let pos = new HK.Position();
 let view = null;        // номер просматриваемого полухода или null (живая позиция)
+let premove = null;     // предход: { from, to, uci }
 let sel = -1, legalCache = null, hint = null, flipped = false, thinking = false, token = 0, lastEval = null;
 let lastTick = 0, clockTimer = 0;
 
@@ -439,13 +440,18 @@ function sound(kind) {
 
 /* ---------- Доска ---------- */
 const board = $('board'), sqsEl = $('sqs'), hlEl = $('hl'), pcsEl = $('pcs'), arrowsEl = $('arrows'), promoEl = $('promo');
-(function pieceStyles() {
+const pieceCss = document.createElement('style');
+document.head.appendChild(pieceCss);
+function applyPieceSet() {
+  const set = HKPieces.SETS[settings.pieces] ? settings.pieces : 'hk';
   let css = '';
-  for (const t of 'pnbrqk') for (const w of [1, 0]) css += `.pc-${w ? 'w' : 'b'}${t}{background-image:${HKPieces.uri(t, !!w)}}`;
-  css += `.ic-w{background-image:${HKPieces.uri('k', true)}}.ic-b{background-image:${HKPieces.uri('k', false)}}`;
-  css += `.ic-r{background-image:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="c"><path d="M0 0H50V100H0Z"/></clipPath>' + HKPieces.svg('k', false, 'r').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '<g clip-path="url(#c)">' + HKPieces.svg('k', true, 'r2').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></svg>')}")}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-})();
+  for (const t of 'pnbrqk') for (const w of [1, 0]) css += `.pc-${w ? 'w' : 'b'}${t}{background-image:${HKPieces.uri(t, !!w, set)}}`;
+  css += `.ic-w{background-image:${HKPieces.uri('k', true, set)}}.ic-b{background-image:${HKPieces.uri('k', false, set)}}`;
+  const inner = (w, uid) => HKPieces.svg('k', w, uid, set).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  css += `.ic-r{background-image:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><clipPath id="c"><path d="M0 0H50V100H0Z"/></clipPath>' + inner(false, 'r') + '<g clip-path="url(#c)">' + inner(true, 'r2') + '</g></svg>')}")}`;
+  pieceCss.textContent = css;
+}
+applyPieceSet();
 
 const G = () => (mode === 'game' ? game : null);
 const userWhite = () => (G() ? game.color === 'w' : ui.color !== 'b');
@@ -464,10 +470,12 @@ function drawSquares() {
   for (let dr = 0; dr < 8; dr++) for (let dc = 0; dc < 8; dc++) {
     const c = isFlip() ? 7 - dc : dc, r = isFlip() ? 7 - dr : dr;
     const dark = (r + c) & 1;
-    h += `<i class="${dark ? 'd' : ''}">${dc === 0 ? `<u>${8 - r}</u>` : ''}${dr === 7 ? `<s>${'abcdefgh'[c]}</s>` : ''}</i>`;
+    h += `<i class="${dark ? 'd' : ''}" style="background-position:${dc / 7 * 100}% ${dr / 7 * 100}%">${dc === 0 ? `<u>${8 - r}</u>` : ''}${dr === 7 ? `<s>${'abcdefgh'[c]}</s>` : ''}</i>`;
   }
   sqsEl.innerHTML = h;
-  board.dataset.b = settings.board;
+  const th = boardTheme();
+  board.dataset.b = th.k;
+  for (const [v, val] of [['--l', th.l], ['--d', th.d], ['--lc', th.lc || th.d], ['--dc', th.dc || th.l], ['--hl', th.hl || 'rgba(246,214,64,.5)'], ['--tl', th.tl || 'none'], ['--td', th.td || th.tl || 'none']]) board.style.setProperty(v, val);
   board.classList.toggle('nocoord', !settings.coords);
 }
 
@@ -520,12 +528,16 @@ function drawHighlights(p) {
   const lm = lastMoveOf(n);
   if (lm) h += box(lm.from, 'last') + box(lm.to, 'last');
   if (p.inCheck()) h += box(p.kings[p.turn >> 3], 'chk');
+  if (premove && view == null) h += box(premove.from, 'pre') + box(premove.to, 'pre');
   if (sel >= 0) {
-    h += box(sel, 'sel');
-    if (settings.dots) for (const m of legalFrom(sel)) {
-      const to = HK.mTo(m);
-      if (h.indexOf(`data-t="${to}"`) >= 0) continue;
-      h += box(to, (p.b[to] || (HK.mFlags(m) & HK.F_EP)) ? 'ring' : 'dot').replace('<b ', `<b data-t="${to}" `);
+    h += box(sel, isUserTurn() || !G() ? 'sel' : 'sel presel');
+    if (settings.dots) {
+      const tos = G() && !isUserTurn() ? premoveTargets(sel).map(t => [t, !!p.b[t]])
+        : legalFrom(sel).map(m => [HK.mTo(m), !!(p.b[HK.mTo(m)] || (HK.mFlags(m) & HK.F_EP))]);
+      for (const [to, cap] of tos) {
+        if (h.indexOf(`data-t="${to}"`) >= 0) continue;
+        h += box(to, cap ? 'ring' : 'dot').replace('<b ', `<b data-t="${to}" `);
+      }
     }
   }
   hlEl.innerHTML = h;
@@ -544,6 +556,54 @@ function drawArrows() {
 function legalFrom(sq) {
   if (!legalCache) legalCache = pos.legalMoves();
   return legalCache.filter(m => HK.mFrom(m) === sq);
+}
+
+/* ---------- Предход ----------
+   Пока бот думает, можно заранее наметить ход. Клетки считаются по правилам
+   движения фигуры: свои фигуры мешают, чужие — нет (соперник ещё может уйти). */
+function canPremove() { return settings.premove && !!G() && !game.result && view == null && !isUserTurn(); }
+function premoveTargets(sq) {
+  const pc = pos.b[sq]; if (!pc) return [];
+  const t = pc & 7, side = pc & 8;
+  const own = s => !(s & 0x88) && pos.b[s] && (pos.b[s] & 8) === side;
+  const out = [], add = s => { if (!(s & 0x88) && !own(s)) out.push(s); };
+  const ray = dirs => { for (const d of dirs) for (let s = sq + d; !(s & 0x88); s += d) { if (own(s)) break; out.push(s); } };
+  if (t === 1) {
+    const f = side ? 16 : -16, start = side ? 1 : 6;
+    if (!own(sq + f)) { add(sq + f); if ((sq >> 4) === start && !own(sq + 2 * f)) add(sq + 2 * f); }
+    add(sq + f - 1); add(sq + f + 1);
+  } else if (t === 2) for (const d of [-33, -31, -18, -14, 14, 18, 31, 33]) add(sq + d);
+  else if (t === 3) ray([-17, -15, 15, 17]);
+  else if (t === 4) ray([-16, -1, 1, 16]);
+  else if (t === 5) ray([-17, -15, 15, 17, -16, -1, 1, 16]);
+  else {
+    for (const d of [-17, -16, -15, -1, 1, 15, 16, 17]) add(sq + d);
+    const home = side ? 0x04 : 0x74;
+    if (sq === home) {
+      if ((pos.castle & (side ? 4 : 1)) && !own(home + 1) && !own(home + 2)) out.push(home + 2);
+      if ((pos.castle & (side ? 8 : 2)) && !own(home - 1) && !own(home - 2) && !own(home - 3)) out.push(home - 2);
+    }
+  }
+  return out;
+}
+function setPremove(from, to) {
+  const pc = pos.b[from], last = (pc & 7) === 1 && ((to >> 4) === 0 || (to >> 4) === 7);
+  premove = { from, to, uci: HK.sqName(from) + HK.sqName(to) + (last ? 'q' : '') };
+  sel = -1;
+  drawHighlights(shownPos());
+}
+function clearPremove() {
+  if (!premove && sel < 0) return;
+  premove = null; sel = -1;
+  if (mode === 'game') drawHighlights(shownPos());
+}
+function playPremove() {
+  const pm = premove; premove = null;
+  if (!pos.findUci(pm.uci)) { drawHighlights(shownPos()); analyse(); return; }
+  setTimeout(() => {
+    if (!game || game.result || !isUserTurn() || view != null) return;
+    if (!applyMove(pm.uci)) analyse();
+  }, 90);
 }
 
 /* ---------- Отрисовка панелей ---------- */
@@ -724,7 +784,7 @@ function instr(b) {
 }
 
 function showLobby() {
-  mode = 'lobby'; sel = -1; hint = null; view = null; flipped = false; thinking = false; token++;
+  mode = 'lobby'; sel = -1; hint = null; view = null; flipped = false; thinking = false; token++; premove = null;
   $('lobby').hidden = false; $('gamePanel').hidden = true; $('bLobby').hidden = true;
   document.body.classList.add('lobby'); window.scrollTo(0, 0);
   pieceMap.forEach(el => el.remove()); pieceMap = new Map();
@@ -759,7 +819,7 @@ function newGame(botId, color, tcKey, assist) {
   const tc = TCS[tcKey];
   game = { id: Date.now(), bot: botId, color: c, tcKey, tc, assist, moves: [], sans: [], result: null,
     clock: tc ? { w: tc.base, b: tc.base } : null, takebacks: 0, hints: 0, botScore: null, date: new Date().toLocaleDateString('ru-RU'), chat: '' };
-  pos = new HK.Position(); view = null; sel = -1; hint = null; flipped = false; legalCache = null; lastEval = null;
+  pos = new HK.Position(); view = null; sel = -1; hint = null; flipped = false; legalCache = null; lastEval = null; premove = null;
   if (reviewing && revEng) { revEng.reset(); reviewing = false; }
   botEng.ask({ type: 'new', moves: [] });
   showGame();
@@ -788,7 +848,7 @@ function applyMove(uci) {
   else render(anim);
   if (st) { finish(st.result, st.reason); return true; }
   save();
-  if (!isUserTurn()) botTurn(); else analyse();
+  if (!isUserTurn()) botTurn(); else if (premove) playPremove(); else analyse();
   return true;
 }
 
@@ -851,7 +911,7 @@ function analyse() {
 }
 
 function finish(result, reason) {
-  token++; thinking = false;
+  token++; thinking = false; premove = null; sel = -1;
   game.result = { result, reason };
   const r = userResult(), bot = botById(game.bot);
   const s = stats[bot.id] || { w: 0, d: 0, l: 0 };
@@ -889,7 +949,7 @@ function takeback() {
   if (!userWhite() && game.moves.length === 0) { /* бот снова сыграет первый ход */ }
   pos = new HK.Position();
   for (const u of game.moves) pos.make(pos.findUci(u));
-  game.takebacks++; sel = -1; hint = null; legalCache = null; game.botScore = null;
+  game.takebacks++; sel = -1; hint = null; legalCache = null; game.botScore = null; premove = null;
   pieceMap.forEach(el => el.remove()); pieceMap = new Map();
   render(); save();
   if (!isUserTurn()) botTurn(); else analyse();
@@ -1007,11 +1067,15 @@ board.addEventListener('pointerdown', e => {
   if (mode !== 'game' || !game || promoEl.classList.contains('on')) return;
   if (actx == null && settings.sound) sound('none');
   if (view != null) { view = null; pieceMap.forEach(el => el.remove()); pieceMap = new Map(); render(); return; }
-  if (!isUserTurn()) return;
+  if (e.button === 2) return;
+  const pre = !isUserTurn();
+  if (pre && !canPremove()) return;
   const sq = sqAt(e.clientX, e.clientY);
   if (sq < 0) return;
   const pc = pos.b[sq], mine = pc && ((pc & 8) === 0) === userWhite();
-  if (sel >= 0 && sq !== sel && !mine) { userMove(sel, sq) || (sel = -1, drawHighlights(pos)); return; }
+  if (pre && premove) { premove = null; sel = -1; if (!mine) { drawHighlights(pos); return; } }
+  if (pre && sel >= 0 && sq !== sel && premoveTargets(sel).includes(sq)) { setPremove(sel, sq); return; }
+  if (!pre && sel >= 0 && sq !== sel && !mine) { userMove(sel, sq) || (sel = -1, drawHighlights(pos)); return; }
   if (mine) {
     const wasSel = sel === sq;
     sel = sq; drawHighlights(pos);
@@ -1021,6 +1085,13 @@ board.addEventListener('pointerdown', e => {
     board.setPointerCapture(e.pointerId);
     e.preventDefault();
   } else { sel = -1; drawHighlights(pos); }
+});
+/* Правый клик отменяет предход и выделение */
+board.addEventListener('contextmenu', e => {
+  if (mode !== 'game') return;
+  e.preventDefault();
+  if (drag) endDrag(e, true);
+  clearPremove();
 });
 board.addEventListener('pointermove', e => {
   if (!drag) return;
@@ -1033,7 +1104,8 @@ board.addEventListener('pointermove', e => {
   if (over !== drag.over) {
     drag.over = over;
     const old = hlEl.querySelector('.over'); if (old) old.remove();
-    if (over >= 0 && legalFrom(drag.sq).some(m => HK.mTo(m) === over)) {
+    const ok = isUserTurn() ? legalFrom(drag.sq).some(m => HK.mTo(m) === over) : premoveTargets(drag.sq).includes(over);
+    if (over >= 0 && ok) {
       const [ox, oy] = xy(over); hlEl.insertAdjacentHTML('beforeend', `<b class="over" style="left:${ox * 12.5}%;top:${oy * 12.5}%"></b>`);
     }
   }
@@ -1043,8 +1115,13 @@ function endDrag(e, cancel) {
   const d = drag; drag = null;
   d.el.classList.remove('drag');
   const to = cancel ? -1 : sqAt(e.clientX, e.clientY);
+  if (!G() || game.result) { place(d.el, d.sq); sel = -1; drawHighlights(shownPos()); return; }
+  const pre = !isUserTurn();
   if (d.moved) {
-    if (to >= 0 && to !== d.sq && userMove(d.sq, to)) return;
+    if (to >= 0 && to !== d.sq) {
+      if (!pre && userMove(d.sq, to)) return;
+      if (pre && canPremove() && pos.b[d.sq] && premoveTargets(d.sq).includes(to)) { place(d.el, d.sq); setPremove(d.sq, to); return; }
+    }
     place(d.el, d.sq); sel = d.sq; drawHighlights(pos);
   } else if (d.wasSel) { sel = -1; drawHighlights(pos); }
 }
@@ -1058,6 +1135,7 @@ function goTo(n) {
   const prev = view == null ? game.moves.length : view;
   view = n === game.moves.length ? null : n;
   sel = -1;
+  if (view != null) premove = null;
   if (view == null && !game.result) hint = null;
   let anim = null;
   if (n === prev + 1) {
@@ -1135,17 +1213,46 @@ $('home').onclick = () => { if (mode === 'game') showLobby(); };
 $('bLobby').onclick = showLobby;
 
 /* Настройки */
-const BOARDS = [['tournament', 'Турнир', '#ecebdf', '#4f7d5c'], ['walnut', 'Орех', '#ecd7b4', '#a8714a'], ['slate', 'Графит', '#dfe3e4', '#6f7f8b']];
+/* Текстуры досок: рисуются один раз как SVG с шумом */
+const svgTex = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><filter id="f" x="0" y="0" width="100%" height="100%">${body}</filter><rect width="640" height="640" filter="url(#f)"/></svg>`)}")`;
+const TEX = {
+  woodH: svgTex('<feTurbulence type="fractalNoise" baseFrequency="0.0035 0.085" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .40 0 0 0 0 .22 0 0 0 0 .08 1.25 0 0 0 -.48"/>'),
+  woodV: svgTex('<feTurbulence type="fractalNoise" baseFrequency="0.085 0.0035" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 .20 0 0 0 0 .09 0 0 0 0 .02 1.3 0 0 0 -.45"/>'),
+  marble: svgTex('<feTurbulence type="turbulence" baseFrequency="0.0065 0.011" numOctaves="5" seed="4"/><feColorMatrix values="0 0 0 0 .30 0 0 0 0 .31 0 0 0 0 .33 -3.2 0 0 0 .62"/>'),
+  hatch: 'repeating-linear-gradient(135deg,rgba(40,38,33,.72) 0 1.5px,transparent 1.5px 5px)'
+};
+const BOARDS = [
+  { k: 'tournament', n: 'Турнир', l: '#ecebdf', d: '#4f7d5c' },
+  { k: 'walnut', n: 'Орех', l: '#ecd7b4', d: '#a8714a' },
+  { k: 'wood', n: 'Дерево', l: '#e9c995', d: '#a8693a', tl: TEX.woodH, td: TEX.woodV, lc: '#7a4a24', dc: '#f3dcb6' },
+  { k: 'marble', n: 'Мрамор', l: '#efede8', d: '#8f9799', tl: TEX.marble, lc: '#6f7779', dc: '#efede8' },
+  { k: 'ice', n: 'Лёд', l: '#e4edf3', d: '#7b9db8', hl: 'rgba(255,214,90,.55)' },
+  { k: 'sand', n: 'Песок', l: '#f2e6cc', d: '#c8a068' },
+  { k: 'teal', n: 'Бирюза', l: '#e5efe9', d: '#3d8781' },
+  { k: 'coral', n: 'Коралл', l: '#f5e6de', d: '#cc7660' },
+  { k: 'lilac', n: 'Сирень', l: '#efeaf5', d: '#8d7aae' },
+  { k: 'slate', n: 'Графит', l: '#dfe3e4', d: '#6f7f8b', hl: 'rgba(120,200,255,.45)' },
+  { k: 'night', n: 'Ночь', l: '#9aa5b1', d: '#3b4653', lc: '#3b4653', dc: '#c4ccd4', hl: 'rgba(110,190,255,.45)' },
+  { k: 'paper', n: 'Бумага', l: '#f7f4ec', d: '#f7f4ec', td: TEX.hatch, tl: 'none', lc: '#2b2a26', dc: '#2b2a26' }
+];
+function boardTheme() { return BOARDS.find(b => b.k === settings.board) || BOARDS[0]; }
+function swatchHtml(b) {
+  const sq = (dark) => { const img = dark ? (b.td || b.tl) : b.tl; return `<b style="background-color:${dark ? b.d : b.l};${img && img !== 'none' ? `background-image:${img.replace(/"/g, '&quot;')};background-size:${img.startsWith('url') ? '400%' : 'auto'}` : ''}"></b>`; };
+  return sq(0) + sq(1) + sq(1) + sq(0);
+}
 function drawSettings() {
-  $('swatches').innerHTML = BOARDS.map(([k, n, l, d]) => `<button class="sw" data-k="${k}" aria-pressed="${settings.board === k}"><i style="background:linear-gradient(90deg,${l} 0 25%,${d} 25% 50%,${l} 50% 75%,${d} 75%)"></i>${n}</button>`).join('');
-  $('sCoords').checked = settings.coords; $('sDots').checked = settings.dots; $('sSound').checked = settings.sound; $('sEval').checked = settings.evalbar;
+  $('swatches').innerHTML = BOARDS.map(b => `<button class="sw" data-k="${b.k}" aria-pressed="${settings.board === b.k}"><i>${swatchHtml(b)}</i>${b.n}</button>`).join('');
+  $('psets').innerHTML = Object.entries(HKPieces.SETS).map(([k, st]) => `<button class="ps" data-k="${k}" aria-pressed="${settings.pieces === k}"><i></i>${st.name}</button>`).join('');
+  for (const i of $('psets').querySelectorAll('.ps i')) { const k = i.parentNode.dataset.k; i.style.backgroundImage = HKPieces.uri('n', true, k) + ',' + HKPieces.uri('q', false, k); }
+  $('sCoords').checked = settings.coords; $('sDots').checked = settings.dots; $('sSound').checked = settings.sound; $('sEval').checked = settings.evalbar; $('sPre').checked = settings.premove;
 }
 $('bSettings').onclick = () => { drawSettings(); $('ovSettings').classList.add('on'); $('sClose').focus(); };
 $('sClose').onclick = () => $('ovSettings').classList.remove('on');
 $('ovSettings').addEventListener('click', e => { if (e.target === $('ovSettings')) $('ovSettings').classList.remove('on'); });
 $('swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; settings.board = b.dataset.k; saveSettings(); drawSettings(); drawSquares(); });
-for (const [id, k] of [['sCoords', 'coords'], ['sDots', 'dots'], ['sSound', 'sound'], ['sEval', 'evalbar']]) {
-  $(id).onchange = e => { settings[k] = e.target.checked; saveSettings(); drawSquares(); if (mode === 'game') { render(); if (k === 'evalbar') analyse(); } };
+$('psets').addEventListener('click', e => { const b = e.target.closest('.ps'); if (!b) return; settings.pieces = b.dataset.k; saveSettings(); drawSettings(); applyPieceSet(); });
+for (const [id, k] of [['sCoords', 'coords'], ['sDots', 'dots'], ['sSound', 'sound'], ['sEval', 'evalbar'], ['sPre', 'premove']]) {
+  $(id).onchange = e => { settings[k] = e.target.checked; saveSettings(); if (k === 'premove' && !settings.premove) clearPremove(); drawSquares(); if (mode === 'game') { render(); if (k === 'evalbar') analyse(); } };
 }
 function saveSettings() { store.set('hk.settings', settings); }
 

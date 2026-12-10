@@ -43,20 +43,59 @@
     }
   };
 
-  function svg(type, white, uid) {
-    var s = SHAPES[type], id = 'g' + (uid || '') + type + (white ? 'w' : 'b');
-    var fill = white ? ['#ffffff', '#e6dfcf'] : ['#4a4d46', '#151613'];
-    var stroke = white ? '#22231f' : '#0b0c0a';
-    var det = white ? '#22231f' : '#e8e2d2';
-    var parts = s.body.concat([COLLAR, BASE]);
-    var g = parts.map(function (d) { return '<path d="' + d + '"/>'; }).join('');
-    var dt = s.detail.map(function (d) { return '<path d="' + d + '"/>'; }).join('');
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + fill[0] + '"/><stop offset="1" stop-color="' + fill[1] + '"/></linearGradient></defs>' +
-      '<g fill="url(#' + id + ')" stroke="' + stroke + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">' + g + '</g>' +
-      '<g fill="none" stroke="' + det + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="' + (white ? '.85' : '.75') + '">' + dt + '</g></svg>';
-  }
-  function uri(type, white) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg(type, white)) + '")'; }
+  /* Геометрический набор: простые фигуры в духе Баухауса */
+  var GEO_BASE = 'M28 80 H72 Q76 80 76 84 V87 Q76 91 72 91 H28 Q24 91 24 87 V84 Q24 80 28 80 Z';
+  var GEO = {
+    p: { body: ['M40 50 H60 L66 80 H34 Z', 'M50 20 A15 15 0 1 1 49.9 20 Z'], detail: [] },
+    r: { body: ['M29 18 H39 V26 H45 V18 H55 V26 H61 V18 H71 V38 H29 Z', 'M35 38 H65 L67 80 H33 Z'], detail: ['M35 50 H65'] },
+    n: { body: ['M31 80 L35 62 L45 53 L27 57 Q19 58 19 50 L21 42 L39 22 L41 11 L50 18 Q71 23 73 50 L71 80 Z'], detail: ['M33.5 36 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', 'M50 30 L63 60'] },
+    b: { body: ['M50 15 C67 30 67 51 57 64 H43 C33 51 33 30 50 15 Z', 'M42 64 H58 L62 80 H38 Z', 'M50 5 A5 5 0 1 1 49.9 5 Z'], detail: ['M44 34 L57 47'] },
+    q: { body: ['M24 27 L37 49 L50 22 L63 49 L76 27 L67 80 H33 Z', 'M24 15 A5 5 0 1 1 23.9 15 Z', 'M50 10 A5 5 0 1 1 49.9 10 Z', 'M76 15 A5 5 0 1 1 75.9 15 Z'], detail: ['M35 64 H65'] },
+    k: { body: ['M45 6 H55 V16 H65 V26 H55 V36 H45 V26 H35 V16 H45 Z', 'M30 36 H70 L64 80 H36 Z'], detail: ['M34 52 H66', 'M36 64 H64'] }
+  };
 
-  root.HKPieces = { SHAPES: SHAPES, BASE: BASE, COLLAR: COLLAR, svg: svg, uri: uri };
+  /* Наборы фигур. fill — заливка (две или три точки градиента), rad — объёмный радиальный градиент */
+  var SETS = {
+    hk:    { name: 'Ход конём', w: { fill: ['#ffffff', '#e6dfcf'], stroke: '#22231f', det: '#22231f', op: .85 },
+             b: { fill: ['#4a4d46', '#151613'], stroke: '#0b0c0a', det: '#e8e2d2', op: .75 }, sw: 3.4 },
+    wood:  { name: 'Дерево', w: { fill: ['#f7e4c0', '#d6a868'], stroke: '#4b2c12', det: '#6b3f1a', op: .8 },
+             b: { fill: ['#8a5530', '#3a1f0d'], stroke: '#1c0e04', det: '#f0c995', op: .7 }, sw: 3.2 },
+    gloss: { name: 'Глянец', rad: true, w: { fill: ['#ffffff', '#efe8d8', '#a99d84'], stroke: '#2a2925', det: '#3b3a33', op: .7 },
+             b: { fill: ['#9aa095', '#2f332d', '#070806'], stroke: '#050605', det: '#dcd6c6', op: .6 }, sw: 2.4, shadow: true },
+    ink:   { name: 'Чернила', w: { fill: ['#ffffff'], stroke: '#111111', det: '#111111', op: 1 },
+             b: { fill: ['#111111'], stroke: '#111111', det: '#ffffff', op: 1 }, sw: 4.6 },
+    geo:   { name: 'Геометрия', shapes: GEO, scale: 1.09, base: [GEO_BASE], w: { fill: ['#f6f1e6'], stroke: '#1d1c19', det: '#1d1c19', op: 1 },
+             b: { fill: ['#1d1c19'], stroke: '#1d1c19', det: '#e9c46a', op: 1 }, sw: 3.6 },
+    alpha: { name: 'Буквы', letters: true, w: { fill: ['#fbf8f1', '#e4dccb'], stroke: '#26251f', det: '#26251f' },
+             b: { fill: ['#3d403a', '#121310'], stroke: '#0b0c0a', det: '#f3eee2' }, sw: 3 }
+  };
+  var LETTER = { k: 'Кр', q: 'Ф', r: 'Л', b: 'С', n: 'К', p: 'п' };
+
+  function svg(type, white, uid, set) {
+    var S = SETS[set] || SETS.hk, c = white ? S.w : S.b;
+    var id = 'g' + (uid || '') + (set || 'hk') + type + (white ? 'w' : 'b');
+    var stops = c.fill.map(function (col, i, a) { return '<stop offset="' + (a.length > 1 ? i / (a.length - 1) : 0) + '" stop-color="' + col + '"/>'; }).join('');
+    var grad = S.rad
+      ? '<radialGradient id="' + id + '" cx=".36" cy=".26" r=".95">' + stops + '</radialGradient>'
+      : '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' + stops + '</linearGradient>';
+    var head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>' + grad +
+      (S.shadow ? '<filter id="s' + id + '" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity=".35"/></filter>' : '') + '</defs>';
+    if (S.letters) {
+      var t = LETTER[type], fs = t.length > 1 ? 34 : 44;
+      return head + '<circle cx="50" cy="50" r="38" fill="url(#' + id + ')" stroke="' + c.stroke + '" stroke-width="' + S.sw + '"/>' +
+        '<circle cx="50" cy="50" r="31" fill="none" stroke="' + c.det + '" stroke-width="1.2" opacity=".35"/>' +
+        '<text x="50" y="50" dy=".35em" text-anchor="middle" font-family="Georgia,\'Noto Serif\',\'Times New Roman\',serif" font-weight="700" font-size="' + fs + '" fill="' + c.det + '">' + t + '</text></svg>';
+    }
+    var sh = (S.shapes || SHAPES)[type];
+    var parts = sh.body.concat(S.base || [COLLAR, BASE]);
+    var g = parts.map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+    var dt = sh.detail.map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+    return head +
+      (S.scale ? '<g transform="translate(50 50) scale(' + S.scale + ') translate(-50 -50)">' : '<g>') +
+      '<g fill="url(#' + id + ')" stroke="' + c.stroke + '" stroke-width="' + S.sw + '" stroke-linejoin="round" stroke-linecap="round"' + (S.shadow ? ' filter="url(#s' + id + ')"' : '') + '>' + g + '</g>' +
+      '<g fill="none" stroke="' + c.det + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="' + c.op + '">' + dt + '</g></g></svg>';
+  }
+  function uri(type, white, set) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg(type, white, '', set)) + '")'; }
+
+  root.HKPieces = { SHAPES: SHAPES, GEO: GEO, SETS: SETS, BASE: BASE, COLLAR: COLLAR, svg: svg, uri: uri };
 })(typeof self !== 'undefined' ? self : this);

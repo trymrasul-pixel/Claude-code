@@ -1,5 +1,5 @@
 /* Офлайн-кэш приложения */
-const CACHE = 'hk-v3';
+const CACHE = 'hk-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'js/core.js', 'js/pieces.js', 'js/app.js', 'js/worker.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/flex-cyrillic.woff2', 'fonts/flex-latin.woff2'];
