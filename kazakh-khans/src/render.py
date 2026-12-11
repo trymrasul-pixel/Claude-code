@@ -98,9 +98,17 @@ def camera(s, i, t):
     a, b = shot_window(i)
     u = (t - a) / (b - a)
     e = ease_cam(u)
-    cx = (s["c0"][0] + (s["c1"][0] - s["c0"][0]) * e) * SW
-    cy = (s["c0"][1] + (s["c1"][1] - s["c0"][1]) * e) * SH
+    fx = s["c0"][0] + (s["c1"][0] - s["c0"][0]) * e
+    fy = s["c0"][1] + (s["c1"][1] - s["c0"][1]) * e
     z = math.exp(math.log(s["z0"]) + (math.log(s["z1"]) - math.log(s["z0"])) * e)
+    # keep the view (plus room for parallax and shake) inside the plate:
+    # never show the reflected border
+    m = 0.012 + 0.36 * abs(s["dolly"]) + 0.55 * abs(s["truck"]) + 0.004 * s["shake"]
+    z = max(z, 0.5 / (0.5 - m))
+    h = 0.5 / z + m
+    fx = min(max(fx, h), 1 - h)
+    fy = min(max(fy, h), 1 - h)
+    cx, cy = fx * SW, fy * SH
     rot = math.radians(s["rot"][0] + (s["rot"][1] - s["rot"][0]) * e)
     # handheld breathing + battle shake (sum of incommensurate sines)
     k = 0.7 + 4.0 * s["shake"]
