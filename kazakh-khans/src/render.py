@@ -15,7 +15,7 @@ import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shots import (SHOTS, FPS, NFRAMES, SUN, WIND, GRASS, OPEN_TITLE, FOUND_LINE,
+from shots import (SHOTS, FPS, NFRAMES, DURATION, OPEN_T, FOUND_T, FINAL_T, SUN, WIND, GRASS, OPEN_TITLE, FOUND_LINE,
                    FOUND_YEARS, CARDS, FINAL_1, FINAL_2)
 
 cv2.setNumThreads(1)
@@ -343,7 +343,7 @@ def window(t, a, b, fin=0.7, fout=0.8):
 
 def titles(img, t):
     # opening title
-    a, b = 0.9, 5.0
+    a, b = OPEN_T
     if a - 0.1 < t < b + 0.1:
         al = window(t, a, b, 1.0, 0.9)
         img = scrim(img, "center", al * 0.9)
@@ -353,7 +353,7 @@ def titles(img, t):
         img = composite(img, m, IVORY, glow=0.18)
         img = rule(img, W / 2, 596, 560 * ease_out((t - a - 0.6) / 1.6), GOLD, al, center=True)
     # the founding
-    a, b = 5.75, 10.75
+    a, b = FOUND_T
     if a - 0.1 < t < b + 0.1:
         al = window(t, a, b, 0.8, 0.8)
         img = scrim(img, "center", al)
@@ -381,7 +381,7 @@ def titles(img, t):
             draw_text(m, sub, F_CARD_S, x, 918, 0.01, al * smooth((t - a - 0.9) / 0.8))
             img = composite(img, m, IVORY * 0.94)
     # finale
-    a, b = 98.7, 108.5
+    a, b = FINAL_T
     if t > a - 0.1:
         al = window(t, a, b, 1.0, 0.1)
         img = scrim(img, "final", al)
@@ -433,7 +433,7 @@ def frame(f):
     img = grade(np.clip(img, 0, 1.6))
     img = titles(img, t)
     img = add_grain(img, f)
-    fade = smooth(t / 1.0) * (1 - smooth((t - 106.7) / 1.25))
+    fade = smooth(t / 1.0) * (1 - smooth((t - (DURATION - 1.35)) / 1.25))
     img = img * fade
     # soft highlight roll-off instead of a hard clip
     img = np.where(img > 0.9, 0.9 + 0.1 * np.tanh((img - 0.9) / 0.1), img)

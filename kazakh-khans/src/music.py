@@ -6,7 +6,8 @@ pad, low brass swells, dabyl / frame drums and booms, steppe wind, hoof
 beats and whooshes into each chapter. D Dorian / Aeolian.
 Cues follow the same section times as the picture.
 
-Writes build/music.wav (44.1 kHz stereo, 108.04 s).
+Writes build/music.wav (44.1 kHz stereo, narration length). Cue times are written
+on the 108 s design timeline and mapped with shots.warp().
 """
 import os, sys, math
 import numpy as np
@@ -14,10 +15,10 @@ from scipy import signal
 from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shots import SECTIONS
+from shots import SECTIONS, DURATION, warp, slope, FOUND_T, OPEN_T
 
 SR = 44100
-DUR = 108.04
+DUR = DURATION
 N = int(SR * DUR)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 rng = np.random.default_rng(11)
@@ -227,7 +228,7 @@ n = N; tt = np.arange(n) / SR
 w = rng.standard_normal((n, 2))
 wind = np.stack([bp(w[:, c], 250, 1400) for c in range(2)], axis=1)
 gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * tt + 1) * np.sin(2 * np.pi * 0.023 * tt)
-lvl = np.interp(tt, [0, 4, 11, 15, 97, 101, 108.04], [0.9, 1.0, 0.45, 0.3, 0.3, 0.7, 0.0])
+lvl = np.interp(tt, [warp(v) for v in (0, 4, 11, 15, 97, 101)] + [DUR], [0.9, 1.0, 0.45, 0.3, 0.3, 0.7, 0.0])
 dry += (wind * (gust * lvl)[:, None] * 0.05).astype(np.float32)
 
 # string pad, two to four chords per chapter
@@ -303,13 +304,14 @@ KOB = [
     (97.6, [("A3", 1.4), ("D4", 1.6), ("F4", 1.4), ("A4", 2.6), ("G4", 1.0), ("F#4", 2.4)], 0.18),
 ]
 for t0, notes, g in KOB:
-    x, s = kobyz(notes, t0, g)
+    r = slope(t0)
+    x, s = kobyz([(nt, d * r) for nt, d in notes], warp(t0), g)
     place(dry, x, s, 1.0, 0.15); place(wet, x, s, 0.9, 0.15)
 
 # low brass swells into the big moments
 for t1, notes, d, g in [(T["kasym"] + 3.0, ["D2", "A2", "D3"], 4.5, 0.16), (T["tauekel"] + 2.5, ["D2", "A2"], 4.0, 0.14),
                         (T["zhangir"] + 4.5, ["D2", "A2", "D3"], 5.0, 0.18), (T["final"] + 3.8, ["Bb1", "F2", "Bb2"], 4.6, 0.18),
-                        (104.6, ["D2", "A2", "D3", "F#3"], 5.0, 0.2)]:
+                        (warp(104.6), ["D2", "A2", "D3", "F#3"], 4.0, 0.2)]:
     x, s = brass(notes, t1 - d, d, g)
     place(dry, x, s, 0.8); place(wet, x, s, 0.7)
 
@@ -318,8 +320,8 @@ for name, t0 in SECTIONS[1:]:
     place(dry, drum("boom", 0.42), t0 + 0.02); place(wet, drum("boom", 0.25), t0 + 0.02)
     x, s = whoosh(t0 + 0.05, 1.4, 0.10)
     place(dry, x, s)
-place(dry, drum("boom", 0.38), 0.95); place(wet, drum("boom", 0.3), 0.95)       # main title
-place(dry, drum("boom", 0.32), 5.75); place(wet, drum("boom", 0.25), 5.75)      # founding line
+place(dry, drum("boom", 0.38), OPEN_T[0] + 0.1); place(wet, drum("boom", 0.3), OPEN_T[0] + 0.1)    # main title
+place(dry, drum("boom", 0.32), FOUND_T[0]); place(wet, drum("boom", 0.25), FOUND_T[0])              # founding line
 
 PERC = {"kasym": 0.16, "haknazar": 0.14, "tauekel": 0.22, "zhangir": 0.30, "final": 0.24, "kerei": 0.09}
 for k, (name, t0) in enumerate(SECTIONS):
@@ -334,22 +336,22 @@ for k, (name, t0) in enumerate(SECTIONS):
             place(dry, drum("slap", g * 0.22), t + BEAT * 0.75, 1.0, 0.35)
         t += BEAT; b += 1
 # hooves: the charge (Тәуекел) and the battle (Жәңгір)
-for a, b_, g in [(54.4, 61.5, 0.20), (77.4, 85.0, 0.24), (0.0, 0.0, 0)]:
+for a, b_, g in [(warp(54.4), warp(61.5), 0.20), (warp(77.4), warp(85.0), 0.24)]:
     t = a
     while t < b_:
         for off in (0, 0.11, 0.21):
             place(dry, drum("hoof", g * rng.uniform(0.6, 1.0)), t + off + rng.normal(0, 0.006), 1.0, rng.uniform(-0.6, 0.6))
         t += 0.42
 # battle: war-drum rolls into the cuts
-for tc in (77.5, 81.4):
+for tc in (warp(77.5), warp(81.4)):
     for j in range(8):
         place(dry, drum("dabyl", 0.12 + 0.03 * j), tc - 0.8 + j * 0.1, 1.0, 0.0)
 # last chord: a final boom and a long tail
-place(dry, drum("boom", 0.5), 104.6); place(wet, drum("boom", 0.4), 104.6)
+place(dry, drum("boom", 0.5), warp(104.6)); place(wet, drum("boom", 0.4), warp(104.6))
 
 mix = dry + reverb(wet, 2.8) * 0.55
 mix = hp(mix, 32)
-mix *= np.interp(np.arange(N) / SR, [0, 0.3, 106.4, DUR], [0, 1, 1, 0])[:, None]
+mix *= np.interp(np.arange(N) / SR, [0, 0.3, DUR - 1.5, DUR], [0, 1, 1, 0])[:, None]
 mix = np.tanh(mix * 1.3) / 1.3
 mix = mix / np.max(np.abs(mix)) * 0.7
 wavfile.write(os.path.join(ROOT, "build", "music.wav"), SR, mix.astype(np.float32))

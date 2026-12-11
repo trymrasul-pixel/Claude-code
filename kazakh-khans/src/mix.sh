@@ -7,7 +7,7 @@ FG="[0:a]aresample=48000,highpass=f=70,acompressor=threshold=0.125:ratio=2.5:att
 [1:a]aresample=48000,volume=0.37[m];\
 [m][key]sidechaincompress=threshold=0.03:ratio=5:attack=25:release=420:makeup=1[md];\
 [v]pan=stereo|c0=c0|c1=c0[vs];\
-[vs][md]amix=inputs=2:duration=longest:normalize=0,atrim=0:108,afade=t=out:st=107.2:d=0.8"
+[vs][md]amix=inputs=2:duration=longest:normalize=0,atrim=0:80.6,afade=t=out:st=79.8:d=0.8"
 ffmpeg -hide_banner -y -i assets/narration.mp3 -i build/music.wav -filter_complex "$FG,loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json" -f null - 2> build/ln.txt
 read I TP LRA TH OFF < <(python3 - <<'P'
 import json,re

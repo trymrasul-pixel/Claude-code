@@ -9,17 +9,32 @@ near pixels move more than far ones (true 2.5D parallax, not a flat zoom).
 """
 
 FPS = 30
-DURATION = 108.0
-NFRAMES = 3240
+DURATION = 80.6           # = narration length (80.59 s)
+NFRAMES = 2418
 
-# narration analysis (silencedetect -35 dB, 0.35 s):
-# intro 1.08-10.85 | Керей-Жәнібек 11.43 | Қасым 25.24 | Хақназар 38.41
-# Тәуекел 50.94 | Есім 61.95 | Жәңгір 73.79 | Тәуке 85.40 | finale 97.31-107.65
-SECTIONS = [
-    ("intro", 0.0), ("kerei", 11.15), ("kasym", 24.95), ("haknazar", 38.15),
-    ("tauekel", 50.70), ("esim", 61.70), ("zhangir", 73.55), ("tauke", 85.20),
-    ("final", 97.10),
-]
+# narration analysis (silencedetect -35 dB + Whisper-small kk transcript per phrase):
+# 2.0 «1465–1466 жылдары…» | 7.89 «Керей мен Жәнібек сұлтандар…» | 18.44 «Қасым ханның билігі…»
+# 28.44 «Хақназар хан…» | 37.80 «Тәуекел хан…» | 45.93 «Есім хан…» | 55.07 «Салқам Жәңгір хан…»
+# 63.80 «Тәуке хан…» | 72.83 «Қазақ хандарының ерлігі…» | end 80.59
+# The shot list below is written on a 108 s design timeline; warp() maps it
+# piecewise-linearly so every chapter boundary lands in the pause before
+# the khan's name.
+DESIGN = [0.0, 11.15, 24.95, 38.15, 50.70, 61.70, 73.55, 85.20, 97.10, 108.0]
+CUTS = [0.0, 7.62, 18.20, 28.22, 37.58, 45.70, 54.85, 63.58, 72.60, DURATION]
+NAMES = ["intro", "kerei", "kasym", "haknazar", "tauekel", "esim", "zhangir", "tauke", "final"]
+SECTIONS = list(zip(NAMES, CUTS[:-1]))
+
+
+def warp(t):
+    for k in range(len(DESIGN) - 1):
+        if t <= DESIGN[k + 1] or k == len(DESIGN) - 2:
+            a, b, c, d = DESIGN[k], DESIGN[k + 1], CUTS[k], CUTS[k + 1]
+            return c + (t - a) * (d - c) / (b - a)
+
+
+def slope(t):
+    return (warp(t + 0.01) - warp(t)) / 0.01
+
 
 # sun position on each plate (source px, 1672x941) for the light shafts
 SUN = {
@@ -121,3 +136,18 @@ CARDS = [  # (start, end, years, name, subtitle)
 ]
 FINAL_1 = "Қазақ хандары —"
 FINAL_2 = "елдіктің, ерліктің және бірліктің символы"
+
+
+# ── map the design timeline onto the narration
+for _s in SHOTS:
+    _s["t0"], _s["t1"] = round(warp(_s["t0"]), 3), round(warp(_s["t1"]), 3)
+SHOTS[0]["t1"] = SHOTS[1]["t0"] = 3.65          # main title -> founding line on the cut
+SHOTS[-1]["t1"] = DURATION
+OPEN_T = (0.35, 3.55)
+FOUND_T = (3.75, 7.45)
+_cards = []
+for _k, (_a, _b, _y, _n, _sub) in enumerate(CARDS):
+    st = CUTS[_k + 1] + 0.32
+    _cards.append((st, min(st + 5.2, CUTS[_k + 2] - 0.55), _y, _n, _sub))
+CARDS = _cards
+FINAL_T = (CUTS[8] + 1.35, DURATION + 0.5)
