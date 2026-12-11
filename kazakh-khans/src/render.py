@@ -224,7 +224,8 @@ _yy, _xx = np.mgrid[0:H, 0:W].astype(np.float32)
 _r = np.hypot((_xx - W / 2) / (W / 2), (_yy - H / 2) / (H / 2)) / math.sqrt(2)
 VIGNETTE = (1 - 0.42 * _r ** 2.3)[..., None].astype(np.float32)
 _g = np.random.default_rng(7)
-GRAIN = [cv2.resize(_g.standard_normal((H // 2 + 1, W // 2 + 1)).astype(np.float32), (W, H),
+GRAIN_AMT = float(os.environ.get("GRAIN", "0.010"))
+GRAIN = [cv2.resize(_g.standard_normal((H // 3 + 1, W // 3 + 1)).astype(np.float32), (W, H),
                     interpolation=cv2.INTER_CUBIC) for _ in range(8)]
 del _yy, _xx, _r
 
@@ -248,7 +249,7 @@ def grade(img):
 
 def add_grain(img, f):
     l = img.mean(axis=2, keepdims=True)
-    amt = 0.030 * (0.35 + 0.65 * np.clip(4 * l * (1 - l), 0, 1))
+    amt = GRAIN_AMT * (0.35 + 0.65 * np.clip(4 * l * (1 - l), 0, 1))
     return img + GRAIN[f % 8][..., None] * amt
 
 # ───────────────────────────── titles
@@ -444,8 +445,9 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(BUILD, "chunks"), exist_ok=True)
         out = os.path.join(BUILD, "chunks", f"c{k}.mp4")
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
-                              "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
-                              "-crf", "9", "-pix_fmt", "yuv444p", out], stdin=subprocess.PIPE)
+                              "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow",
+                              "-crf", "20", "-tune", "film", "-profile:v", "high", "-level", "4.1",
+                              "-x264-params", "keyint=60:min-keyint=30", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
         for f in fr:
             p.stdin.write(frame(f).tobytes())
             if f % 60 == 0:
