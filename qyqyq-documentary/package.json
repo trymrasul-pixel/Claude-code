@@ -1,0 +1,30 @@
+{
+  "name": "qyqyq-documentary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ҚҰҚЫҚ — ҚОҒАМНЫҢ НЕГІЗІ: cinematic legal documentary (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "assets": "python3 scripts/prepare_assets.py",
+    "timeline": "python3 scripts/analyze_segments.py assets/source/narration_kk_elevenlabs.mp3 assets/work/segments.json && python3 scripts/build_timeline.py",
+    "audio": "python3 scripts/make_audio.py",
+    "thumbnail": "remotion still src/index.ts Thumbnail output/thumbnail.png --image-format=png",
+    "preview": "remotion render src/index.ts Documentary out/QYQYQ_draft.mp4 --scale=0.5 --crf=23",
+    "render": "bash scripts/deliver.sh",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/bundler": "^4.0.550",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/renderer": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.170.0",
+    "typescript": "^7.0.2"
+  }
+}
